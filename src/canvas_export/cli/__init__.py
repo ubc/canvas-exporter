@@ -1,7 +1,7 @@
-"""Click-based CLI entrypoint for ``canvas-export``.
+"""Click-based CLI entrypoint for ``canvas-exporter``.
 
 The CLI exposes a single top-level subcommand, :mod:`canvas_export.cli.pipeline`
-(``canvas-export pipeline``), which composes Canvas API + CD2 emitters into
+(``canvas-exporter pipeline``), which composes Canvas API + CD2 emitters into
 one flow. Each per-course step is auto-skipped when its staging artefact
 is already present; pass ``--refresh`` to force a refetch and
 ``--regen-output`` to rebuild output unconditionally. See ``--help`` for
@@ -95,7 +95,7 @@ def _raise_fd_limit(target: int = 65536) -> None:
 # --------------------------------------------------------------------------- #
 
 
-@click.group(name="canvas-export")
+@click.group(name="canvas-exporter")
 def main() -> None:
     """Canvas course export utilities.
 

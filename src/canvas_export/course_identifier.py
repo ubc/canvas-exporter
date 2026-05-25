@@ -15,7 +15,7 @@ strips is also stripped by ``safe_folder_name`` so the database value matches
 the filesystem name byte-for-byte.
 
 This module is the single source of truth for the SQL and the sanitiser.
-``scripts/organize_by_identifier.py`` and ``canvas-export pipeline`` both
+``scripts/organize_by_identifier.py`` and ``canvas-exporter pipeline`` both
 import from here.
 """
 

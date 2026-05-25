@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Report which courses are affected by the quiz-emitter fixes in PR #53.
 
-Walks a directory of canvas-export artefacts and inspects:
+Walks a directory of canvas-exporter artefacts and inspects:
   - ``<cid>.json.gz``               (CD2 bundles, source of Classic-quiz rows)
   - ``<cid>-new-quizzes.json.gz``   (NQ sidecars, source of New-Quiz rows)
 

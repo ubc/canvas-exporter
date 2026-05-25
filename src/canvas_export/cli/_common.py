@@ -82,7 +82,7 @@ def parse_course_mapping(path: Path) -> list[tuple[int, str]]:
 
     Returns a list of ``(course_id, identifier)`` tuples in file order. The
     identifier is used verbatim as the per-course output folder name in
-    ``canvas-export submissions`` (see ``submissions/paths.py::course_dir``).
+    ``canvas-exporter submissions`` (see ``submissions/paths.py::course_dir``).
 
     Raises ``click.BadParameter`` if the file is missing or its header lacks
     the required columns; logs (and skips) rows whose ``id`` isn't an

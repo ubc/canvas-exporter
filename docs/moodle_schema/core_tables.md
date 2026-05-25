@@ -1,7 +1,7 @@
 # Moodle 4.5.11 core tables — curated extract
 
 Verbatim `<TABLE>` blocks from `lib/db/install.xml` at tag v4.5.11 for
-the subset of core tables that the canvas-export Moodle emitter writes
+the subset of core tables that the canvas-exporter Moodle emitter writes
 to (or reads `instanceid`/`contextid` from). Full file is ~5000 lines /
 ~250 tables; we don't vendor the whole thing.
 

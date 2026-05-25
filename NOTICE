@@ -1,4 +1,4 @@
-canvas-export
+canvas-exporter
 Copyright (c) 2025-2026 LTIC
 
 This product is licensed under the MIT License (see LICENSE).
@@ -8,7 +8,7 @@ Acknowledgements
 -------------------------------------------------------------------------------
 
 Canvas Data 2 sync layer
-  canvas-export reads from a Canvas Data 2 (CD2) Postgres replica that it does
+  canvas-exporter reads from a Canvas Data 2 (CD2) Postgres replica that it does
   not itself maintain. UBC keeps its replica in sync with:
 
       ubc/canvas-data-2
@@ -22,7 +22,7 @@ Canvas Data 2 sync layer
   Grateful acknowledgement to the Harvard-University-iCommons team.
 
 submissions subcommand
-  The `canvas-export submissions` REST client (src/canvas_export/canvas_api/
+  The `canvas-exporter submissions` REST client (src/canvas_export/canvas_api/
   rest_client.py) and the per-content-type exporters under
   src/canvas_export/submissions/ were ported from the standalone
   `canvas-assignment-submission-download` project.

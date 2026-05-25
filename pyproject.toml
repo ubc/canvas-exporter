@@ -1,5 +1,5 @@
 [project]
-name = "canvas-export"
+name = "canvas-exporter"
 version = "0.1.0"
 description = "Export Canvas Data 2 courses into IMS Common Cartridge, Moodle MBZ, HTML, and WordPress WXR packages."
 readme = "README.md"
@@ -37,7 +37,7 @@ dev = [
 ]
 
 [project.scripts]
-canvas-export = "canvas_export.cli:_entry"
+canvas-exporter = "canvas_export.cli:_entry"
 
 [build-system]
 requires = ["hatchling>=1.21"]

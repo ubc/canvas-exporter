@@ -1,4 +1,4 @@
-"""Smoke tests for ``canvas-export submissions`` — flag parsing, required-env
+"""Smoke tests for ``canvas-exporter submissions`` — flag parsing, required-env
 checks, and the result of resolve_courses with a stub client."""
 
 from __future__ import annotations

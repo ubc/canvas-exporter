@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Identify which courses are affected by the qtype-coverage fixes in PR #59.
 
-Walks a directory of canvas-export artefacts and inspects:
+Walks a directory of canvas-exporter artefacts and inspects:
   - ``<cid>.json.gz``               (CD2 bundles, Classic-quiz rows)
   - ``<cid>-new-quizzes.json.gz``   (NQ sidecars, New-Quiz rows)
 

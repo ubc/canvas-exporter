@@ -2,15 +2,15 @@
 
 Export Canvas courses, two complementary ways:
 
-- **`canvas-export pipeline`** — build offline course backups
+- **`canvas-exporter pipeline`** — build offline course backups
   (`.mbz` / static HTML / WordPress WXR / files-only zip) from the
   Canvas Content Exports API + a Canvas Data 2 Postgres replica. No
   student data. See below.
-- **`canvas-export submissions`** — pull student-side data (grades,
+- **`canvas-exporter submissions`** — pull student-side data (grades,
   comments, rubric scores, submissions, attachments, classic-quiz
   responses, discussions, peer reviews, group membership) as
   per-course CSVs + binary attachments via the Canvas REST API. No
-  Postgres needed. See the [Submissions](#submissions-canvas-export-submissions)
+  Postgres needed. See the [Submissions](#submissions-canvas-exporter-submissions)
   section near the end.
 
 The two subcommands have separate flag surfaces and write different
@@ -33,9 +33,9 @@ output layouts; they intentionally do not share an output root.
   Canvas API step (the `.imscc` + New Quizzes fetch). See
   [Canvas API source](#canvas-api-source-phase-1).
 
-## `canvas-export pipeline`
+## `canvas-exporter pipeline`
 
-The `canvas-export pipeline` command chains Canvas API + CD2 emitters
+The `canvas-exporter pipeline` command chains Canvas API + CD2 emitters
 in one run and writes each course directly to
 `<output-dir>/<course_identifier>/`. Per-course steps are auto-skipped
 when their staging artefact is already on disk, so the same command
@@ -43,10 +43,21 @@ serves as fetcher, exporter, or fully-offline replay tool — see the
 [Recipes](#recipes) section.
 
 ```bash
-uv run canvas-export pipeline \
-  --course-ids-file samples/course_ids.csv \
+uv run canvas-exporter pipeline \
+  --course-ids-file course_ids.csv \
   --canvas-base-url https://canvas.example.com \
   --output-dir ./exports
+```
+
+`--course-ids-file` accepts either one Canvas course id per line **or** a CSV
+(the first column is used, or a column named `course_id` if a header row is
+present). Blank lines and `#` comments are ignored, and duplicate ids are
+deduped. For a single course, use `--course-id <id>` instead. A minimal file:
+
+```
+# course_ids.csv — one id per line
+123456
+123457
 ```
 
 Output formats (via `--format`, repeatable; defaults to `mbz html wxr fileszip`):
@@ -63,7 +74,7 @@ Output formats (via `--format`, repeatable; defaults to `mbz html wxr fileszip`)
   `web_resources/` into a separate zip alongside each course's other
   artefacts. Use `--format fileszip`.
 
-A separate top-level subcommand, `canvas-export submissions`, pulls
+A separate top-level subcommand, `canvas-exporter submissions`, pulls
 student-side data (submissions, grades, comments, attachments) from
 Canvas's REST API for offline retention. It is disjoint from `pipeline`
 — different concurrency model, different output layout, no Postgres or
@@ -93,9 +104,9 @@ The emitter ships two built-in themes:
 Pick a built-in name or pass a path to a custom theme file:
 
 ```bash
-uv run canvas-export pipeline --format html --brand generic ...   # default
-uv run canvas-export pipeline --format html --brand ubc ...
-uv run canvas-export pipeline --format html --brand path/to/my-theme.toml ...
+uv run canvas-exporter pipeline --format html --brand generic ...   # default
+uv run canvas-exporter pipeline --format html --brand ubc ...
+uv run canvas-exporter pipeline --format html --brand path/to/my-theme.toml ...
 ```
 
 To make your own, write a `theme.toml` with `wordmark` and `footer`
@@ -140,8 +151,8 @@ already staged and add `--regen-output` to force a rebuild from the
 existing caches:
 
 ```bash
-uv run canvas-export pipeline \
-  --course-ids-file samples/course_ids.csv \
+uv run canvas-exporter pipeline \
+  --course-ids-file course_ids.csv \
   --staging-dir ./exports/_staging \
   --output-dir ./exports \
   --regen-output
@@ -161,22 +172,24 @@ brew install uv
 # or, cross-platform
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
-# install canvas-export and dev tools
+# install canvas-exporter and dev tools
 uv sync --extra dev
 
 # verify
-uv run canvas-export --help
+uv run canvas-exporter --help
 ```
 
 `uv run` executes the command inside the project's venv without needing to
 activate it. To activate the venv for a shell session, `source .venv/bin/activate`
 (macOS/Linux) or `.venv\Scripts\Activate.ps1` (Windows PowerShell).
 
-The CLI has a single command — `canvas-export pipeline` — which chains
-Canvas API → CD2 → combine. Use `--course-ids-file` for batches or
-`--course-id` for a single course. Per-course steps auto-skip based on
-staging state; use `--refresh` to force a refetch and `--regen-output`
-to rebuild output unconditionally. See [Recipes](#recipes).
+The CLI exposes two subcommands: `canvas-exporter pipeline` (course-content
+backups, covered here) and `canvas-exporter submissions` (student-side data,
+[covered below](#submissions-canvas-exporter-submissions)). For `pipeline`, use
+`--course-ids-file` for batches or `--course-id` for a single course.
+Per-course steps auto-skip based on staging state; use `--refresh` to force a
+refetch and `--regen-output` to rebuild output unconditionally. See
+[Recipes](#recipes).
 
 ## Postgres source (default)
 
@@ -193,13 +206,13 @@ POSTGRES_SCHEMA=canvas
 Then run the default pipeline without any Postgres flags:
 
 ```bash
-uv run canvas-export pipeline --course-ids-file samples/course_ids.csv --canvas-base-url https://canvas.example.com --output-dir ./exports
+uv run canvas-exporter pipeline --course-ids-file course_ids.csv --canvas-base-url https://canvas.example.com --output-dir ./exports
 ```
 
 For a one-off course, use `--course-id` instead:
 
 ```bash
-uv run canvas-export pipeline --course-id 123456 --canvas-base-url https://canvas.example.com --output-dir ./exports
+uv run canvas-exporter pipeline --course-id 123456 --canvas-base-url https://canvas.example.com --output-dir ./exports
 ```
 
 If your Postgres credentials live in AWS Secrets Manager (standard RDS
@@ -208,8 +221,8 @@ id/ARN instead — the exporter resolves it at startup using your `--aws-profile
 / `--aws-region`:
 
 ```bash
-uv run canvas-export pipeline \
-  --course-ids-file samples/course_ids.csv \
+uv run canvas-exporter pipeline \
+  --course-ids-file course_ids.csv \
   --canvas-base-url https://canvas.example.com \
   --postgres-secret-id arn:aws:secretsmanager:us-east-1:123:secret:canvas-replica-AbCd \
   --aws-profile staging
@@ -252,13 +265,14 @@ course is one round-trip block instead of N serial queries.
 ## Canvas API source (Phase 1)
 
 Generate a Canvas access token (Account → Settings → New Access Token) and
-export it before running:
+export it before running (or put `CANVAS_API_TOKEN` / `CANVAS_API_URL` in the
+same auto-loaded `.env` as your Postgres settings):
 
 ```bash
 export CANVAS_API_TOKEN=...
-uv run canvas-export pipeline \
+uv run canvas-exporter pipeline \
   --canvas-base-url https://canvas.example.com \
-  --course-ids-file samples/course_ids.csv \
+  --course-ids-file course_ids.csv \
   --output-dir ./exports
 ```
 
@@ -297,16 +311,16 @@ only contacted when the cache is missing, stale, or
 
 ```bash
 # 1. First run, online — fetches and stages bundles + IMSCCs.
-uv run canvas-export pipeline \
-  --course-ids-file samples/course_ids.csv \
+uv run canvas-exporter pipeline \
+  --course-ids-file course_ids.csv \
   --canvas-base-url https://canvas.example.com \
   --output-dir ./exports
 
 # 2. Iterate on emitters with no warehouse / Canvas access (offline).
 #    Every cache is already staged; --regen-output forces a rebuild from
 #    the existing files. No POSTGRES_URL / CANVAS_API_TOKEN needed.
-uv run canvas-export pipeline \
-  --course-ids-file samples/course_ids.csv \
+uv run canvas-exporter pipeline \
+  --course-ids-file course_ids.csv \
   --staging-dir ./exports/_staging \
   --output-dir ./exports \
   --regen-output
@@ -317,7 +331,7 @@ diff <(gunzip -c ./exports/_staging/a.json.gz | jq -S .bundle.modules) \
      <(gunzip -c ./exports/_staging/b.json.gz | jq -S .bundle.modules)
 
 # 4. Refresh a stale cached bundle (e.g. after adding a CD2 field).
-uv run canvas-export pipeline ... --refresh=bundle
+uv run canvas-exporter pipeline ... --refresh=bundle
 ```
 
 Bundle files are gzipped JSON (`<course_id>.json.gz`) with a small
@@ -343,38 +357,36 @@ shape change, a renamed key). The pipeline enforces the bump:
   happen. If no Postgres URL is configured, the run fails fast at
   startup with a "rerun with `--refresh=bundle` and creds" hint.
 - **Cached bundle is newer than `BUNDLE_VERSION`** → `BundleVersionMismatch`
-  (FAILED). You're running an older canvas-export than wrote the bundle.
+  (FAILED). You're running an older canvas-exporter than wrote the bundle.
 
 A corrupt or future-version bundle is reported as `FAILED` with
 diagnostics in `exports/FAILED/`.
 
 ## Recipes
 
-The old standalone commands (`canvas-export export`, `canvas-export
-canvas-api-export`) have been collapsed into `pipeline`. Since each
-per-course step now auto-skips when its staging artefact is present,
-the recipes are mostly about how you arrange staging beforehand:
+Each per-course step auto-skips when its staging artefact is present, so the
+recipes below are mostly about how you arrange staging beforehand:
 
 ```bash
 # Canvas-only refresh (re-fetch imscc + NQ sidecar; reuse cached bundle).
-uv run canvas-export pipeline \
+uv run canvas-exporter pipeline \
   --course-ids-file ids.csv --output-dir ./out \
   --canvas-base-url https://canvas.example.com \
   --refresh=imscc,nq
 
 # CD2-only refresh (re-fetch bundle from Postgres; reuse cached imscc).
-uv run canvas-export pipeline \
+uv run canvas-exporter pipeline \
   --course-ids-file ids.csv --output-dir ./out \
   --refresh=bundle
 
 # Imscc-only files.zip (staging has imscc; emit only <cid>-files.zip per course).
-uv run canvas-export pipeline \
+uv run canvas-exporter pipeline \
   --course-ids-file ids.csv --output-dir ./out \
   --staging-dir ./out/_staging \
   --format fileszip
 
 # Fast offline iteration on emitter fixes (no DB, no network, rebuild from caches).
-uv run canvas-export pipeline \
+uv run canvas-exporter pipeline \
   --course-ids-file ids.csv --output-dir ./out \
   --staging-dir ./out/_staging \
   --regen-output --format mbz
@@ -384,7 +396,7 @@ uv run canvas-export pipeline \
 
 | Flag                          | Env var                  | Purpose                                              |
 |-------------------------------|--------------------------|------------------------------------------------------|
-| `--course-ids-file`           | —                        | Text or CSV file of Canvas course IDs. Mutually exclusive with `--course-id`; one of the two is required. |
+| `--course-ids-file`           | —                        | One course id per line, or a CSV (first column, or a `course_id` header column). Blank lines and `#` comments ignored; duplicates deduped. Mutually exclusive with `--course-id`; one of the two is required. |
 | `--course-id`                 | —                        | Single Canvas course id (shortcut for `--course-ids-file` when iterating on one course). |
 | `--output-dir`                | —                        | Where per-course folders land (default `./exports`). |
 | `--staging-dir`               | —                        | Where intermediates live (default `<output-dir>/_staging`). Always kept across runs. |
@@ -455,7 +467,7 @@ When you just need to re-emit artefacts after a CD2 fix, refresh the
 bundle and let the imscc cache short-circuit the Canvas step:
 
 ```bash
-uv run canvas-export pipeline \
+uv run canvas-exporter pipeline \
   --course-ids-file ids.csv --output-dir ./exports \
   --refresh=bundle --regen-output \
   --format mbz --format html
@@ -720,7 +732,7 @@ uvx pre-commit run --all-files   # one-off: run against the whole repo
   - Restart later: re-export the two env vars, then bin/moodle-docker-compose up -d
 ```
 
-## Submissions (`canvas-export submissions`)
+## Submissions (`canvas-exporter submissions`)
 
 A separate subcommand for the *student-data* half of a course export. Where
 `pipeline` builds offline course backups for restore (no student data), this
@@ -732,19 +744,19 @@ No Postgres / CD2 needed.
 # Single course → ./submissions/<safe-name>_<id>/
 export CANVAS_API_URL=https://canvas.example.com
 export CANVAS_API_TOKEN=...
-uv run canvas-export submissions --course-id 12345
+uv run canvas-exporter submissions --course-id 12345
 
 # Many courses + an instructor-supplied folder name per course
-uv run canvas-export submissions \
+uv run canvas-exporter submissions \
   --course-mapping ./mapping.csv \
   --out-dir ./submissions \
   --course-parallelism 4 --download-workers 16
 
 # All courses in a term
-uv run canvas-export submissions --account-id 1 --term-id 17
+uv run canvas-exporter submissions --account-id 1 --term-id 17
 
 # Pull only what you need; preview first
-uv run canvas-export submissions --course-id 12345 \
+uv run canvas-exporter submissions --course-id 12345 \
   --no-classic-quizzes --no-new-quizzes --dry-run -v
 ```
 
@@ -846,7 +858,7 @@ parallel course runner, signal-driven shutdown, and the optional
 
 The `scripts/` directory holds dev/QA utilities. They are **not** CLI entry
 points (run them with `uv run python scripts/<name>.py`); the only supported
-command is `canvas-export`.
+command is `canvas-exporter`.
 
 | Script | What it does |
 | --- | --- |

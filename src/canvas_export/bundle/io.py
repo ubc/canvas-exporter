@@ -250,7 +250,7 @@ def read_bundle(bundle_dir: Path, course_id: str) -> CourseBundle:
     if version > BUNDLE_VERSION:
         raise BundleVersionMismatch(
             f"{target}: bundle_version {version} is newer than supported "
-            f"({BUNDLE_VERSION}); regenerate with newer canvas-export"
+            f"({BUNDLE_VERSION}); regenerate with newer canvas-exporter"
         )
     if version < BUNDLE_VERSION:
         raise BundleStale(

@@ -37,7 +37,7 @@ log = logging.getLogger(__name__)
     "--output-dir",
     required=True,
     type=click.Path(exists=True, file_okay=False, path_type=Path),
-    help="Per-course folders live here (the same --output-dir used by `canvas-export pipeline`).",
+    help="Per-course folders live here (the same --output-dir used by `canvas-exporter pipeline`).",
 )
 @click.option(
     "--staging-dir",

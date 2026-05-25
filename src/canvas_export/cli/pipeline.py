@@ -1,4 +1,4 @@
-"""``canvas-export pipeline`` — one-shot Canvas-API → CD2 emitter pipeline.
+"""``canvas-exporter pipeline`` — one-shot Canvas-API → CD2 emitter pipeline.
 
 Each worker runs one course end-to-end through every applicable step:
 

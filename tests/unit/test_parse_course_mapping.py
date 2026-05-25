@@ -1,5 +1,5 @@
 """Tests for parse_course_mapping — the --course-mapping CSV reader used by
-``canvas-export submissions``."""
+``canvas-exporter submissions``."""
 
 from __future__ import annotations
 

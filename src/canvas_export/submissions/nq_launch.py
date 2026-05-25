@@ -215,7 +215,7 @@ class NQLaunchSession:
         launch_url = self._sessionless_launch_url(tool_id, assignment_id)
 
         sess = requests.Session()
-        sess.headers["User-Agent"] = "canvas-export/nq-launch"
+        sess.headers["User-Agent"] = "canvas-exporter/nq-launch"
         id_token, final_resp, quiz_lti_host = self._drive_oidc(sess, launch_url)
 
         body = final_resp.text if final_resp is not None else ""

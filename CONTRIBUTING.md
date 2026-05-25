@@ -1,6 +1,6 @@
-# Contributing to canvas-export
+# Contributing to canvas-exporter
 
-Thanks for your interest in improving `canvas-export`. This guide covers the
+Thanks for your interest in improving `canvas-exporter`. This guide covers the
 local setup, the checks that must pass before a change merges, and the few
 conventions that keep the exporters predictable.
 
@@ -10,7 +10,7 @@ The project targets **Python 3.14** and uses [uv](https://docs.astral.sh/uv/).
 
 ```bash
 uv sync --extra dev          # install deps + dev tools into .venv
-uv run canvas-export --help  # verify
+uv run canvas-exporter --help  # verify
 ```
 
 ## The build (run before pushing)

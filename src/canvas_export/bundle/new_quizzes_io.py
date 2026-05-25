@@ -175,7 +175,7 @@ def read_new_quizzes_sidecar(sidecar_dir: Path, course_id: str) -> NewQuizPayloa
     if version > BUNDLE_VERSION:
         raise BundleVersionMismatch(
             f"{target}: bundle_version {version} is newer than supported "
-            f"({BUNDLE_VERSION}); regenerate with newer canvas-export"
+            f"({BUNDLE_VERSION}); regenerate with newer canvas-exporter"
         )
 
     wrapper_course_id = wrapper.get("course_id")

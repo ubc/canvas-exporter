@@ -2,7 +2,7 @@
 
 One markdown file per resource in the [Canvas REST API](https://developerdocs.instructure.com/services/canvas/resources). Vendored locally so a task can load just the resource it needs instead of fetching the multi-MB live page.
 
-The Canvas REST API is what `canvas-export pipeline`'s Phase 1 drives (via the `canvas_api/` package). The CD2 / DAP schema (read-only Postgres replica) is documented separately under [`docs/canvas_data_api/`](../canvas_data_api/) — that's the *data warehouse* view of the same Canvas. This folder is the *live HTTP API* view: endpoints you can call, params you can send, JSON shapes you get back.
+The Canvas REST API is what `canvas-exporter pipeline`'s Phase 1 drives (via the `canvas_api/` package). The CD2 / DAP schema (read-only Postgres replica) is documented separately under [`docs/canvas_data_api/`](../canvas_data_api/) — that's the *data warehouse* view of the same Canvas. This folder is the *live HTTP API* view: endpoints you can call, params you can send, JSON shapes you get back.
 
 ## Folder contents
 

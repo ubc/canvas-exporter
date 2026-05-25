@@ -103,7 +103,7 @@ def _stage_nq_sidecar(staging: Path, cid: str) -> None:
 def _write_stale_bundle(staging: Path, cid: str, course_code: str = "X") -> None:
     """Write a bundle file with bundle_version=BUNDLE_VERSION-1.
 
-    Used to simulate a cache populated by a prior canvas-export version
+    Used to simulate a cache populated by a prior canvas-exporter version
     after BUNDLE_VERSION has since bumped. ``write_bundle`` always tags
     with current BUNDLE_VERSION, so we go straight to gzip+json.
     """

@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import Literal
 
 ExportFormat = Literal["html", "wxr", "mbz", "fileszip"]
-"""``--format`` values accepted by ``canvas-export pipeline``.
+"""``--format`` values accepted by ``canvas-exporter pipeline``.
 
 ``html``, ``wxr``, and ``mbz`` drive the CD2 emitters in Phase 2.
 ``fileszip`` toggles packing of ``<course_id>-files.zip`` from the matching

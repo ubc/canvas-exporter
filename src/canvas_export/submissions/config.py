@@ -6,7 +6,7 @@ from pathlib import Path
 
 @dataclass
 class SubmissionsConfig:
-    """Per-run configuration for ``canvas-export submissions``.
+    """Per-run configuration for ``canvas-exporter submissions``.
 
     Renamed from ``Settings`` in the standalone project to avoid clashing with
     ``canvas_export.config`` (which holds ``CanvasApiConfig`` / ``PostgresConfig``

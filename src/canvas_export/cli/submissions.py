@@ -1,6 +1,6 @@
-"""``canvas-export submissions`` — Canvas REST student-data export.
+"""``canvas-exporter submissions`` — Canvas REST student-data export.
 
-Companion subcommand to ``canvas-export pipeline``. Pulls per-course CSVs
+Companion subcommand to ``canvas-exporter pipeline``. Pulls per-course CSVs
 (grades, comments, rubric scores, attachments, classic-quiz responses,
 discussion topics/entries, peer reviews, group membership), plus binary
 attachments and SpeedGrader-annotated PDFs.
@@ -263,7 +263,7 @@ def submissions_cmd(
     ``<out-dir>/<safe_name>_<course_id>/`` (or
     ``<out-dir>/<course_identifier>/`` if --course-mapping supplies an
     identifier for that id). Folder names intentionally differ from
-    ``canvas-export pipeline`` — these two subcommands write different
+    ``canvas-exporter pipeline`` — these two subcommands write different
     layouts and should not share a root.
 
     Required: CANVAS_API_URL and CANVAS_API_TOKEN (env or --api-url /

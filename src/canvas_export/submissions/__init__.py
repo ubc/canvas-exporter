@@ -1,6 +1,6 @@
-"""``canvas-export submissions`` — pull student submission data from Canvas REST API.
+"""``canvas-exporter submissions`` — pull student submission data from Canvas REST API.
 
-Companion to ``canvas-export pipeline`` (offline-format course backups). This
+Companion to ``canvas-exporter pipeline`` (offline-format course backups). This
 subcommand downloads everything a student submitted and everything an
 instructor gave back, for one course or many: per-course CSVs (grades,
 comments, rubric scores, attachments, classic-quiz responses, discussion

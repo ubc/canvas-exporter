@@ -96,7 +96,7 @@ None.
 ## Scope
 
 We emit one `<file>` per blob attached to anything we backed up. When
-the `canvas-export pipeline` run has staged `.imscc` cartridges next to
+the `canvas-exporter pipeline` run has staged `.imscc` cartridges next to
 the bundles (Phase 1 output), the Moodle emitter pulls blobs from the
 IMSCC's `web_resources/` into `mod_resource/content` and rewrites inline
 Canvas file URLs to `@@PLUGINFILE@@` references in pages, assignments,

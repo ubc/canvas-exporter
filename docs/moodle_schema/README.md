@@ -1,7 +1,7 @@
 # Moodle 4.5.11 schema reference
 
 Vendored copies of the Moodle database schema files that constrain what the
-canvas-export Moodle emitter (`src/canvas_export/emitters/moodle/`) can write
+canvas-exporter Moodle emitter (`src/canvas_export/emitters/moodle/`) can write
 into a `.mbz` backup. Used to answer **"is this column wide enough to hold the
 Canvas value I'm about to write?"** without having to reach for upstream.
 

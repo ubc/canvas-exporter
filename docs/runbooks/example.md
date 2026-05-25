@@ -14,7 +14,7 @@ receiving LMS team.
 
 ```bash
 git clone <your-repo-url>
-cd canvas-export
+cd canvas-exporter
 uv sync --extra dev
 ```
 
@@ -70,7 +70,7 @@ Duplicates are ignored with a warning.
 ## Run the migration
 
 ```bash
-uv run canvas-export pipeline \
+uv run canvas-exporter pipeline \
   --course-ids-file course_ids.csv \
   --brand ubc \
   --workers 30 \
@@ -163,7 +163,7 @@ If a course still fails after a re-run, send these to engineering:
 For every available flag, run:
 
 ```bash
-uv run canvas-export pipeline --help
+uv run canvas-exporter pipeline --help
 ```
 
 Architecture notes are in [README.md](../../README.md).

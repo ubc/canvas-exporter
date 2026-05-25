@@ -1,7 +1,7 @@
 """Build a course-id -> identifier mapping CSV from Postgres, and (optionally)
 copy exported `course_id.*` files into per-identifier subfolders.
 
-The identifier matches the SQL pattern shared with ``canvas-export pipeline``
+The identifier matches the SQL pattern shared with ``canvas-exporter pipeline``
 (see :mod:`canvas_export.course_identifier`). It looks like
 ``12345 - DEPTV 200 001 2026SS``. The folder name uses only the part after
 `` - `` (e.g. ``DEPTV 200 001 2026SS``).

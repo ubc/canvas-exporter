@@ -1,4 +1,4 @@
-"""Test fixtures for canvas-export.
+"""Test fixtures for canvas-exporter.
 
 Fixture rows mirror the dict shape a CourseBundle holds (one dict per CD2
 row). Each test that needs a `CourseBundle` can build one from

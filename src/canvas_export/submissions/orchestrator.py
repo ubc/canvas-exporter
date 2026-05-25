@@ -1,4 +1,4 @@
-"""Per-course orchestration for ``canvas-export submissions``.
+"""Per-course orchestration for ``canvas-exporter submissions``.
 
 Mirrors ``canvas_export.orchestrator.export_course_full`` in shape (one entry
 point per course, returns a stats dict + the ``CourseResult`` the run loop

@@ -35,3 +35,4 @@ cli_restore_test/
 .claude/
 .devcontainer/
 .env.*
+!.env.example

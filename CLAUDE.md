@@ -120,7 +120,7 @@ When the vendored docs don't cover something:
 
 ## `submissions` subcommand
 
-`canvas-export submissions` is a separate top-level command that lives next to `pipeline`. It pulls student-side data (submissions, grades, comments, rubric assessments, classic-quiz responses, discussions, peer reviews, group membership) from the Canvas REST API and writes per-course CSVs + binary attachments — the inverse of `pipeline`'s no-student-data course-content backups. It does **not** read Postgres / CD2; it does **not** use `canvasapi` (uses a hand-rolled REST client with rate-limit gating and parallel pagination); it does **not** share an output root with `pipeline`.
+`canvas-exporter submissions` is a separate top-level command that lives next to `pipeline`. It pulls student-side data (submissions, grades, comments, rubric assessments, classic-quiz responses, discussions, peer reviews, group membership) from the Canvas REST API and writes per-course CSVs + binary attachments — the inverse of `pipeline`'s no-student-data course-content backups. It does **not** read Postgres / CD2; it does **not** use `canvasapi` (uses a hand-rolled REST client with rate-limit gating and parallel pagination); it does **not** share an output root with `pipeline`.
 
 Code lives under `src/canvas_export/submissions/` plus `src/canvas_export/canvas_api/rest_client.py` (the REST client is under `canvas_api/` so it's reachable from other code in the future):
 
