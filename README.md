@@ -1,4 +1,4 @@
-# canvas-export
+# canvas-exporter
 
 Export Canvas courses, two complementary ways:
 
