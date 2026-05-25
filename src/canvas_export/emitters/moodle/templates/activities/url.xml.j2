@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<activity id="{{ act.instanceid }}" moduleid="{{ act.cmid }}" modulename="url" contextid="{{ act.contextid }}">
+  <url id="{{ act.instanceid }}">
+    <name>{{ act.title | max_chars(255) }}</name>
+    <intro></intro>
+    <introformat>1</introformat>
+    <externalurl>{{ external_url }}</externalurl>
+    <display>0</display>
+    <displayoptions>{{ {"printheading": 0, "printintro": 1} | phpser }}</displayoptions>
+    <parameters>{{ [] | phpser }}</parameters>
+    <timemodified>0</timemodified>
+  </url>
+</activity>

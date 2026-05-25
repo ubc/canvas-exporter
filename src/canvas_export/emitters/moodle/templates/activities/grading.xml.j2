@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<areas>
+  <area id="{{ area_id }}">
+    <areaname>submissions</areaname>
+{%- if method %}
+    <activemethod>{{ method }}</activemethod>
+{%- else %}
+    <activemethod>$@NULL@$</activemethod>
+{%- endif %}
+    <definitions>
+{%- if rubric %}
+      <definition id="{{ rubric.definition_id }}">
+        <method>rubric</method>
+        <name>{{ rubric.name }}</name>
+        <description>{{ rubric.description }}</description>
+        <descriptionformat>1</descriptionformat>
+        <status>{{ rubric.status }}</status>
+        <copiedfromid>$@NULL@$</copiedfromid>
+        <timecreated>{{ rubric.timecreated | unixts }}</timecreated>
+        <timemodified>{{ rubric.timemodified | unixts }}</timemodified>
+        <usercreated>0</usercreated>
+        <usermodified>0</usermodified>
+        <options>{{ rubric_options | tojson }}</options>
+        {# Element names (criteria/criterion/levels/level) match Moodle's
+           backup plugin: grade/grading/form/rubric/backup/moodle2/backup_gradingform_rubric_plugin.class.php
+           Do NOT rename to <rubric_criteria>/<rubric_criterion> — Moodle
+           silently drops anything that doesn't match these names, leaving
+           the assignment with "Rubric" selected but no criteria. #}
+        <plugin_gradingform_rubric_definition>
+          <criteria>
+{%- for crit in rubric.criteria %}
+            <criterion id="{{ crit.id }}">
+              <sortorder>{{ loop.index }}</sortorder>
+              <description>{{ crit.description }}</description>
+              <descriptionformat>1</descriptionformat>
+              <levels>
+{%- for level in crit.levels %}
+                <level id="{{ level.id }}">
+                  <score>{{ level.score | max_number(10, 5) }}</score>
+                  <definition>{{ level.definition }}</definition>
+                  <definitionformat>1</definitionformat>
+                </level>
+{%- endfor %}
+              </levels>
+            </criterion>
+{%- endfor %}
+          </criteria>
+        </plugin_gradingform_rubric_definition>
+        <grading_instances>
+        </grading_instances>
+      </definition>
+{%- elif guide %}
+      <definition id="{{ guide.definition_id }}">
+        <method>guide</method>
+        <name>{{ guide.name }}</name>
+        <description>{{ guide.description }}</description>
+        <descriptionformat>1</descriptionformat>
+        <status>{{ guide.status }}</status>
+        <copiedfromid>$@NULL@$</copiedfromid>
+        <timecreated>{{ guide.timecreated | unixts }}</timecreated>
+        <timemodified>{{ guide.timemodified | unixts }}</timemodified>
+        <usercreated>0</usercreated>
+        <usermodified>0</usermodified>
+        {# Guide options are NOT the rubric options — guide_gets_string()s
+           identifiers from its own lang file. Using rubric_options here
+           produces "Invalid get_string() identifier" notices on every
+           preview/edit page. Source: grade/grading/form/guide/lib.php
+           ::get_default_options() (only alwaysshowdefinition +
+           showmarkspercriterionstudents). #}
+        <options>{{ guide_options | tojson }}</options>
+        {# Element names (guidecriteria/guidecriterion/guidecomments) match Moodle's
+           backup plugin: grade/grading/form/guide/backup/moodle2/backup_gradingform_guide_plugin.class.php
+           Yes, run-together (no underscore) — that's the actual Moodle name.
+           Don't "fix" to <guide_criteria>; Moodle would silently drop the criteria. #}
+        <plugin_gradingform_guide_definition>
+          <guidecriteria>
+{%- for crit in guide.criteria %}
+            <guidecriterion id="{{ crit.id }}">
+              <sortorder>{{ loop.index }}</sortorder>
+              <shortname>{{ crit.shortname }}</shortname>
+              <description>{{ crit.description }}</description>
+              <descriptionformat>1</descriptionformat>
+              <descriptionmarkers>{{ crit.descriptionmarkers }}</descriptionmarkers>
+              <descriptionmarkersformat>1</descriptionmarkersformat>
+              <maxscore>{{ crit.maxscore | max_number(10, 5) }}</maxscore>
+            </guidecriterion>
+{%- endfor %}
+          </guidecriteria>
+          <guidecomments>
+          </guidecomments>
+        </plugin_gradingform_guide_definition>
+        <grading_instances>
+        </grading_instances>
+      </definition>
+{%- endif %}
+    </definitions>
+  </area>
+</areas>

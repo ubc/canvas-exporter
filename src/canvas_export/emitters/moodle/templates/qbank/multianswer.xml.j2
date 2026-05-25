@@ -1,0 +1,8 @@
+<plugin_qtype_multianswer_question>
+  <answers>
+  </answers>
+  <multianswer id="{{ instance_id }}">
+    <question>{{ parent_qid }}</question>
+    <sequence>{{ child_qids | join(",") }}</sequence>
+  </multianswer>
+</plugin_qtype_multianswer_question>

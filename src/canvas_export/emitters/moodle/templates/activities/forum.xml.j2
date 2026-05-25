@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<activity id="{{ act.instanceid }}" moduleid="{{ act.cmid }}" modulename="forum" contextid="{{ act.contextid }}">
+  <forum id="{{ act.instanceid }}">
+    <type>{{ forum_type }}</type>
+    <name>{{ act.title | max_chars(255) }}</name>
+    <intro>{{ message }}</intro>
+    <introformat>1</introformat>
+    <duedate>0</duedate>
+    <cutoffdate>{{ cutoff_at | unixts }}</cutoffdate>
+    <assessed>0</assessed>
+    <assesstimestart>0</assesstimestart>
+    <assesstimefinish>0</assesstimefinish>
+    <scale>0</scale>
+    <grade_forum>{{ grade_forum_max | max_int(10) }}</grade_forum>
+    <grade_forum_notify>0</grade_forum_notify>
+    <maxbytes>0</maxbytes>
+    <maxattachments>9</maxattachments>
+    <forcesubscribe>{{ 1 if force_subscribe else 0 }}</forcesubscribe>
+    <trackingtype>1</trackingtype>
+    <rsstype>0</rsstype>
+    <rssarticles>0</rssarticles>
+    <timemodified>{{ timemodified | unixts }}</timemodified>
+    <warnafter>0</warnafter>
+    <blockafter>0</blockafter>
+    <blockperiod>0</blockperiod>
+    <completiondiscussions>0</completiondiscussions>
+    <completionreplies>0</completionreplies>
+    <completionposts>0</completionposts>
+    <displaywordcount>0</displaywordcount>
+    <lockdiscussionafter>0</lockdiscussionafter>
+    <discussions>
+    </discussions>
+    <subscriptions>
+    </subscriptions>
+    <digests>
+    </digests>
+    <readposts>
+    </readposts>
+    <trackedprefs>
+    </trackedprefs>
+    <grades>
+    </grades>
+  </forum>
+</activity>

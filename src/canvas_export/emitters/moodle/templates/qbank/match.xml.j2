@@ -1,0 +1,21 @@
+<plugin_qtype_match_question>
+  <matchoptions id="{{ instance_id }}">
+    <shuffleanswers>{{ 1 if shuffle_answers else 0 }}</shuffleanswers>
+    <correctfeedback>{{ correct_feedback }}</correctfeedback>
+    <correctfeedbackformat>1</correctfeedbackformat>
+    <partiallycorrectfeedback>{{ partially_correct_feedback }}</partiallycorrectfeedback>
+    <partiallycorrectfeedbackformat>1</partiallycorrectfeedbackformat>
+    <incorrectfeedback>{{ incorrect_feedback }}</incorrectfeedback>
+    <incorrectfeedbackformat>1</incorrectfeedbackformat>
+    <shownumcorrect>1</shownumcorrect>
+  </matchoptions>
+  <matches>
+{%- for sub in subquestions %}
+    <match id="{{ sub.id }}">
+      <questiontext>{{ sub.question_text }}</questiontext>
+      <questiontextformat>1</questiontextformat>
+      <answertext>{{ sub.answer_text | max_chars(255) }}</answertext>
+    </match>
+{%- endfor %}
+  </matches>
+</plugin_qtype_match_question>

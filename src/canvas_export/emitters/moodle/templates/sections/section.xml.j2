@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section id="{{ section.sectionid }}">
+  <number>{{ section.number }}</number>
+  <name>{{ (section.name | max_chars(255)) if section.name else '$@NULL@$' }}</name>
+  <summary>{{ section.summary }}</summary>
+  <summaryformat>1</summaryformat>
+  <sequence>{{ sequence }}</sequence>
+  <visible>{{ 1 if section.visible else 0 }}</visible>
+  <availabilityjson>$@NULL@$</availabilityjson>
+  <component>$@NULL@$</component>
+  <itemid>$@NULL@$</itemid>
+  <timemodified>{{ section.timemodified | unixts }}</timemodified>
+</section>

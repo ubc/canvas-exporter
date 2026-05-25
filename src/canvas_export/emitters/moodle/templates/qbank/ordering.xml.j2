@@ -1,0 +1,28 @@
+<plugin_qtype_ordering_question>
+  <answers>
+{%- for ans in answers %}
+    <answer id="{{ ans.id }}">
+      <answertext>{{ ans.text }}</answertext>
+      <answerformat>1</answerformat>
+      <fraction>{{ ans.fraction }}</fraction>
+      <feedback></feedback>
+      <feedbackformat>1</feedbackformat>
+    </answer>
+{%- endfor %}
+  </answers>
+  <ordering id="{{ options_id }}">
+    <layouttype>0</layouttype>
+    <selecttype>0</selecttype>
+    <selectcount>0</selectcount>
+    <gradingtype>-1</gradingtype>
+    <showgrading>0</showgrading>
+    <numberingstyle>none</numberingstyle>
+    <correctfeedback></correctfeedback>
+    <correctfeedbackformat>1</correctfeedbackformat>
+    <incorrectfeedback></incorrectfeedback>
+    <incorrectfeedbackformat>1</incorrectfeedbackformat>
+    <partiallycorrectfeedback></partiallycorrectfeedback>
+    <partiallycorrectfeedbackformat>1</partiallycorrectfeedbackformat>
+    <shownumcorrect>0</shownumcorrect>
+  </ordering>
+</plugin_qtype_ordering_question>

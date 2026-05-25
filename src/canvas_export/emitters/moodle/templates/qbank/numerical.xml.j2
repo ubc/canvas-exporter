@@ -1,0 +1,31 @@
+<plugin_qtype_numerical_question>
+  <answers>
+{%- for ans in answers %}
+    <answer id="{{ ans.id }}">
+      <answertext>{{ ans.text }}</answertext>
+      <answerformat>0</answerformat>
+      <fraction>{{ ans.fraction | max_number(12, 7) }}</fraction>
+      <feedback>{{ ans.feedback }}</feedback>
+      <feedbackformat>1</feedbackformat>
+    </answer>
+{%- endfor %}
+  </answers>
+  <numerical_units>
+  </numerical_units>
+  <numerical_options>
+    <numerical_option id="{{ instance_id }}">
+      <showunits>3</showunits>
+      <unitsleft>0</unitsleft>
+      <unitgradingtype>0</unitgradingtype>
+      <unitpenalty>0.1000000</unitpenalty>
+    </numerical_option>
+  </numerical_options>
+  <numerical_records>
+{%- for ans in answers %}
+    <numerical_record id="{{ ans.id }}">
+      <answer>{{ ans.id }}</answer>
+      <tolerance>{{ ans.tolerance | max_number(12, 7) }}</tolerance>
+    </numerical_record>
+{%- endfor %}
+  </numerical_records>
+</plugin_qtype_numerical_question>

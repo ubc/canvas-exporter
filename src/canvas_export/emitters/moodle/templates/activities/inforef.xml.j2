@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<inforef>
+  <fileref>
+{%- for fid in file_ids or [] %}
+    <file>
+      <id>{{ fid }}</id>
+    </file>
+{%- endfor %}
+  </fileref>
+  <grade_itemref>
+{%- if grade_item %}
+    <grade_item>
+      <id>{{ grade_item.grade_item_id }}</id>
+    </grade_item>
+{%- endif %}
+  </grade_itemref>
+</inforef>

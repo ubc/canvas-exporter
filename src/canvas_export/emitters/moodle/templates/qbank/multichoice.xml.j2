@@ -1,0 +1,27 @@
+<plugin_qtype_multichoice_question>
+  <answers>
+{%- for ans in answers %}
+    <answer id="{{ ans.id }}">
+      <answertext>{{ ans.text }}</answertext>
+      <answerformat>1</answerformat>
+      <fraction>{{ ans.fraction | max_number(12, 7) }}</fraction>
+      <feedback>{{ ans.feedback }}</feedback>
+      <feedbackformat>1</feedbackformat>
+    </answer>
+{%- endfor %}
+  </answers>
+  <multichoice id="{{ instance_id }}">
+    <layout>0</layout>
+    <single>{{ 1 if single else 0 }}</single>
+    <shuffleanswers>{{ 1 if shuffle_answers else 0 }}</shuffleanswers>
+    <correctfeedback>{{ correct_feedback }}</correctfeedback>
+    <correctfeedbackformat>1</correctfeedbackformat>
+    <partiallycorrectfeedback>{{ partially_correct_feedback }}</partiallycorrectfeedback>
+    <partiallycorrectfeedbackformat>1</partiallycorrectfeedbackformat>
+    <incorrectfeedback>{{ incorrect_feedback }}</incorrectfeedback>
+    <incorrectfeedbackformat>1</incorrectfeedbackformat>
+    <answernumbering>abc</answernumbering>
+    <shownumcorrect>1</shownumcorrect>
+    <showstandardinstruction>0</showstandardinstruction>
+  </multichoice>
+</plugin_qtype_multichoice_question>

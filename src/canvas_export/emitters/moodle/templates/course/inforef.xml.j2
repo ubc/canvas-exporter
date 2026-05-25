@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<inforef>
+  <fileref>
+{%- for fid in file_ids or [] %}
+    <file>
+      <id>{{ fid }}</id>
+    </file>
+{%- endfor %}
+  </fileref>
+{%- if question_category_ids %}
+  <question_categoryref>
+{%- for qcid in question_category_ids %}
+    <question_category>
+      <id>{{ qcid }}</id>
+    </question_category>
+{%- endfor %}
+  </question_categoryref>
+{%- endif %}
+</inforef>

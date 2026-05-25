@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gradebook>
+  <attributes>
+    <calculations_freeze>$@NULL@$</calculations_freeze>
+  </attributes>
+  <grade_categories>
+{%- for cat in categories %}
+    <grade_category id="{{ cat.id }}">
+      <parent>{{ cat.parent_id if cat.parent_id is not none else "$@NULL@$" }}</parent>
+      <depth>{{ cat.depth }}</depth>
+      <path>{{ cat.path }}</path>
+      <fullname>{{ cat.name if cat.parent_id is not none else "?" }}</fullname>
+      <aggregation>{{ cat.aggregation }}</aggregation>
+      <keephigh>0</keephigh>
+      <droplow>0</droplow>
+      <aggregateonlygraded>1</aggregateonlygraded>
+      <aggregateoutcomes>0</aggregateoutcomes>
+      <timecreated>0</timecreated>
+      <timemodified>0</timemodified>
+      <hidden>0</hidden>
+    </grade_category>
+{%- endfor %}
+  </grade_categories>
+  <grade_items>
+    <grade_item id="{{ course_item_id }}">
+      <categoryid>$@NULL@$</categoryid>
+      <itemname>$@NULL@$</itemname>
+      <itemtype>course</itemtype>
+      <itemmodule>$@NULL@$</itemmodule>
+      <iteminstance>{{ root_category_id }}</iteminstance>
+      <itemnumber>$@NULL@$</itemnumber>
+      <iteminfo>$@NULL@$</iteminfo>
+      <idnumber>$@NULL@$</idnumber>
+      <calculation>$@NULL@$</calculation>
+      <gradetype>1</gradetype>
+      <grademax>100.00000</grademax>
+      <grademin>0.00000</grademin>
+      <scaleid>$@NULL@$</scaleid>
+      <outcomeid>$@NULL@$</outcomeid>
+      <gradepass>0.00000</gradepass>
+      <multfactor>1.00000</multfactor>
+      <plusfactor>0.00000</plusfactor>
+      <aggregationcoef>0.00000</aggregationcoef>
+      <aggregationcoef2>0.00000</aggregationcoef2>
+      <weightoverride>0</weightoverride>
+      <sortorder>{{ course_item_sortorder }}</sortorder>
+      <display>0</display>
+      <decimals>$@NULL@$</decimals>
+      <hidden>0</hidden>
+      <locked>0</locked>
+      <locktime>0</locktime>
+      <needsupdate>0</needsupdate>
+      <timecreated>0</timecreated>
+      <timemodified>0</timemodified>
+      <grade_grades>
+      </grade_grades>
+    </grade_item>
+{%- for cat in categories if cat.parent_id is not none %}
+    <grade_item id="{{ cat.item_id }}">
+      <categoryid>{{ cat.parent_id }}</categoryid>
+      <itemname>$@NULL@$</itemname>
+      <itemtype>category</itemtype>
+      <itemmodule>$@NULL@$</itemmodule>
+      <iteminstance>{{ cat.id }}</iteminstance>
+      <itemnumber>$@NULL@$</itemnumber>
+      <iteminfo>$@NULL@$</iteminfo>
+      <idnumber>$@NULL@$</idnumber>
+      <calculation>$@NULL@$</calculation>
+      <gradetype>1</gradetype>
+      <grademax>100.00000</grademax>
+      <grademin>0.00000</grademin>
+      <scaleid>$@NULL@$</scaleid>
+      <outcomeid>$@NULL@$</outcomeid>
+      <gradepass>0.00000</gradepass>
+      <multfactor>1.00000</multfactor>
+      <plusfactor>0.00000</plusfactor>
+      <aggregationcoef>{{ cat.aggregationcoef | max_number(10, 5) }}</aggregationcoef>
+      <aggregationcoef2>0.00000</aggregationcoef2>
+      <weightoverride>0</weightoverride>
+      <sortorder>{{ cat.sortorder }}</sortorder>
+      <display>0</display>
+      <decimals>$@NULL@$</decimals>
+      <hidden>0</hidden>
+      <locked>0</locked>
+      <locktime>0</locktime>
+      <needsupdate>0</needsupdate>
+      <timecreated>0</timecreated>
+      <timemodified>0</timemodified>
+      <grade_grades>
+      </grade_grades>
+    </grade_item>
+{%- endfor %}
+  </grade_items>
+  <grade_letters>
+{%- for gl in grade_letters %}
+    <grade_letter id="{{ gl.id }}">
+      <lowerboundary>{{ gl.lowerboundary | max_number(10, 5) }}</lowerboundary>
+      <letter>{{ gl.letter }}</letter>
+    </grade_letter>
+{%- endfor %}
+  </grade_letters>
+  <grade_settings>
+  </grade_settings>
+</gradebook>

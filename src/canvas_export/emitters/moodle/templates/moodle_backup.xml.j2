@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<moodle_backup>
+  <information>
+    <name>{{ filename }}</name>
+    <moodle_version>{{ profile.moodle_version }}</moodle_version>
+    <moodle_release>{{ profile.moodle_release }}</moodle_release>
+    <backup_version>{{ profile.backup_version }}</backup_version>
+    <backup_release>{{ profile.backup_release }}</backup_release>
+    <backup_date>0</backup_date>
+    <mnet_remoteusers>0</mnet_remoteusers>
+    <include_files>{{ 1 if include_files else 0 }}</include_files>
+    <include_file_references_to_external_content>0</include_file_references_to_external_content>
+    <original_wwwroot>{{ original_wwwroot }}</original_wwwroot>
+    <original_site_identifier_hash>{{ refs.site_identifier_hash }}</original_site_identifier_hash>
+    <original_course_id>{{ refs.canvas_course_id }}</original_course_id>
+    <original_course_format>topics</original_course_format>
+    <original_course_fullname>{{ fullname }}</original_course_fullname>
+    <original_course_shortname>{{ shortname }}</original_course_shortname>
+    <original_course_startdate>{{ startdate | unixts }}</original_course_startdate>
+    <original_course_enddate>{{ enddate | unixts }}</original_course_enddate>
+    <original_course_contextid>{{ refs.course_ctxid }}</original_course_contextid>
+    <original_system_contextid>{{ refs.system_ctxid }}</original_system_contextid>
+    <details>
+      <detail backup_id="{{ detail_backup_id }}">
+        <type>course</type>
+        <format>moodle2</format>
+        <interactive>1</interactive>
+        <mode>10</mode>
+        <execution>1</execution>
+        <executiontime>0</executiontime>
+      </detail>
+    </details>
+    <contents>
+      <activities>
+{%- for act in plan.activities %}
+        <activity>
+          <moduleid>{{ act.cmid }}</moduleid>
+          <sectionid>{{ act.sectionid }}</sectionid>
+          <modulename>{{ act.modname }}</modulename>
+          <title>{{ act.title }}</title>
+          <directory>{{ act.directory }}</directory>
+          <insection>1</insection>
+        </activity>
+{%- endfor %}
+      </activities>
+      <sections>
+{%- for section in plan.sections %}
+        <section>
+          <sectionid>{{ section.sectionid }}</sectionid>
+          <title>{{ section.name if section.name else section.number }}</title>
+          <directory>sections/section_{{ section.sectionid }}</directory>
+        </section>
+{%- endfor %}
+      </sections>
+      <course>
+        <courseid>{{ refs.courseid }}</courseid>
+        <title>{{ shortname }}</title>
+        <directory>course</directory>
+      </course>
+    </contents>
+    <settings>
+      <setting>
+        <level>root</level>
+        <name>filename</name>
+        <value>{{ filename }}</value>
+      </setting>
+      <setting>
+        <level>root</level>
+        <name>imscc11</name>
+        <value>0</value>
+      </setting>
+      <setting>
+        <level>root</level>
+        <name>users</name>
+        <value>0</value>
+      </setting>
+      <setting>
+        <level>root</level>
+        <name>anonymize</name>
+        <value>0</value>
+      </setting>
+      <setting>
+        <level>root</level>
+        <name>role_assignments</name>
+        <value>0</value>
+      </setting>
+      <setting>
+        <level>root</level>
+        <name>activities</name>
+        <value>1</value>
+      </setting>
+      <setting>
+        <level>root</level>
+        <name>blocks</name>
+        <value>0</value>
+      </setting>
+      <setting>
+        <level>root</level>
+        <name>files</name>
+        <value>0</value>
+      </setting>
+      <setting>
+        <level>root</level>
+        <name>filters</name>
+        <value>0</value>
+      </setting>
+      <setting>
+        <level>root</level>
+        <name>comments</name>
+        <value>0</value>
+      </setting>
+      <setting>
+        <level>root</level>
+        <name>badges</name>
+        <value>0</value>
+      </setting>
+      <setting>
+        <level>root</level>
+        <name>calendarevents</name>
+        <value>0</value>
+      </setting>
+      <setting>
+        <level>root</level>
+        <name>userscompletion</name>
+        <value>0</value>
+      </setting>
+      <setting>
+        <level>root</level>
+        <name>logs</name>
+        <value>0</value>
+      </setting>
+      <setting>
+        <level>root</level>
+        <name>grade_histories</name>
+        <value>0</value>
+      </setting>
+      <setting>
+        <level>root</level>
+        <name>groups</name>
+        <value>0</value>
+      </setting>
+      <setting>
+        <level>root</level>
+        <name>competencies</name>
+        <value>0</value>
+      </setting>
+      <setting>
+        <level>root</level>
+        <name>contentbankcontent</name>
+        <value>0</value>
+      </setting>
+      <setting>
+        <level>root</level>
+        <name>xapistate</name>
+        <value>0</value>
+      </setting>
+      <setting>
+        <level>root</level>
+        <name>legacyfiles</name>
+        <value>0</value>
+      </setting>
+{%- for section in plan.sections %}
+      <setting>
+        <level>section</level>
+        <section>section_{{ section.sectionid }}</section>
+        <name>section_{{ section.sectionid }}_included</name>
+        <value>1</value>
+      </setting>
+      <setting>
+        <level>section</level>
+        <section>section_{{ section.sectionid }}</section>
+        <name>section_{{ section.sectionid }}_userinfo</name>
+        <value>0</value>
+      </setting>
+{%- endfor %}
+{%- for act in plan.activities %}
+      <setting>
+        <level>activity</level>
+        <activity>{{ act.modname }}_{{ act.cmid }}</activity>
+        <name>{{ act.modname }}_{{ act.cmid }}_included</name>
+        <value>1</value>
+      </setting>
+      <setting>
+        <level>activity</level>
+        <activity>{{ act.modname }}_{{ act.cmid }}</activity>
+        <name>{{ act.modname }}_{{ act.cmid }}_userinfo</name>
+        <value>0</value>
+      </setting>
+{%- endfor %}
+    </settings>
+  </information>
+</moodle_backup>

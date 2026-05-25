@@ -1,0 +1,68 @@
+<plugin_qtype_calculated_question>
+  <answers>
+{%- for ans in answers %}
+    <answer id="{{ ans.id }}">
+      <answertext>{{ ans.text }}</answertext>
+      <answerformat>0</answerformat>
+      <fraction>{{ ans.fraction }}</fraction>
+      <feedback>{{ ans.feedback }}</feedback>
+      <feedbackformat>1</feedbackformat>
+    </answer>
+{%- endfor %}
+  </answers>
+  <numerical_units>
+  </numerical_units>
+  <numerical_options>
+    <numerical_option id="{{ numerical_options_id }}">
+      <showunits>3</showunits>
+      <unitsleft>0</unitsleft>
+      <unitgradingtype>0</unitgradingtype>
+      <unitpenalty>0.1000000</unitpenalty>
+    </numerical_option>
+  </numerical_options>
+  <dataset_definitions>
+{%- for d in datasets %}
+    <dataset_definition id="{{ d.id }}">
+      <category>0</category>
+      <name>{{ d.name }}</name>
+      <type>1</type>
+      <options>{{ d.options }}</options>
+      <itemcount>{{ d.values_ | length }}</itemcount>
+      <dataset_items>
+{%- for it in d.values_ %}
+        <dataset_item id="{{ it.id }}">
+          <number>{{ it.number }}</number>
+          <value>{{ it.value }}</value>
+        </dataset_item>
+{%- endfor %}
+      </dataset_items>
+    </dataset_definition>
+{%- endfor %}
+  </dataset_definitions>
+  <calculated_records>
+{%- for rec in calculated_records %}
+    <calculated_record id="{{ rec.id }}">
+      <answer>{{ rec.answer_id }}</answer>
+      <tolerance>{{ rec.tolerance }}</tolerance>
+      <tolerancetype>{{ rec.tolerance_type }}</tolerancetype>
+      <correctanswerlength>{{ rec.correct_answer_length }}</correctanswerlength>
+      <correctanswerformat>{{ rec.correct_answer_format }}</correctanswerformat>
+    </calculated_record>
+{%- endfor %}
+  </calculated_records>
+  <calculated_options>
+    <calculated_option id="{{ options_id }}">
+      <synchronize>0</synchronize>
+      <single>0</single>
+      <shuffleanswers>0</shuffleanswers>
+      <correctfeedback></correctfeedback>
+      <correctfeedbackformat>1</correctfeedbackformat>
+      <partiallycorrectfeedback></partiallycorrectfeedback>
+      <partiallycorrectfeedbackformat>1</partiallycorrectfeedbackformat>
+      <incorrectfeedback></incorrectfeedback>
+      <incorrectfeedbackformat>1</incorrectfeedbackformat>
+      <answernumbering>abc</answernumbering>
+      <shownumcorrect>0</shownumcorrect>
+    </calculated_option>
+  </calculated_options>
+</plugin_qtype_calculated_question>

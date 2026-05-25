@@ -1,0 +1,17 @@
+<plugin_qtype_essay_question>
+  <essay id="{{ instance_id }}">
+    <responseformat>{{ response_format | default("editor") }}</responseformat>
+    <responserequired>{{ response_required | default(1) }}</responserequired>
+    <responsefieldlines>15</responsefieldlines>
+    <minwordlimit>$@NULL@$</minwordlimit>
+    <maxwordlimit>$@NULL@$</maxwordlimit>
+    <attachments>{{ attachments | default(0) }}</attachments>
+    <attachmentsrequired>{{ attachments_required | default(0) }}</attachmentsrequired>
+    <maxbytes>0</maxbytes>
+    <filetypeslist></filetypeslist>
+    <graderinfo></graderinfo>
+    <graderinfoformat>1</graderinfoformat>
+    <responsetemplate></responsetemplate>
+    <responsetemplateformat>1</responsetemplateformat>
+  </essay>
+</plugin_qtype_essay_question>

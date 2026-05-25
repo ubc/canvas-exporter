@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<activity_gradebook>
+  <grade_items>
+{%- if grade_item %}
+    <grade_item id="{{ grade_item.grade_item_id }}">
+      <categoryid>{{ grade_item.category_id }}</categoryid>
+      <itemname>{{ grade_item.title | max_chars(255) }}</itemname>
+      <itemtype>mod</itemtype>
+      <itemmodule>{{ itemmodule }}</itemmodule>
+      <iteminstance>{{ grade_item.instanceid }}</iteminstance>
+      <itemnumber>0</itemnumber>
+      <iteminfo>$@NULL@$</iteminfo>
+      <idnumber></idnumber>
+      <calculation>$@NULL@$</calculation>
+      <gradetype>{{ grade_item.gradetype }}</gradetype>
+      <grademax>{{ grade_item.grademax | max_number(10, 5) }}</grademax>
+      <grademin>0.00000</grademin>
+      <scaleid>{{ grade_item.scaleid | xnone }}</scaleid>
+      <outcomeid>$@NULL@$</outcomeid>
+      <gradepass>0.00000</gradepass>
+      <multfactor>1.00000</multfactor>
+      <plusfactor>0.00000</plusfactor>
+      <aggregationcoef>0.00000</aggregationcoef>
+      <aggregationcoef2>0.00000</aggregationcoef2>
+      <weightoverride>0</weightoverride>
+      <sortorder>{{ grade_item.sortorder }}</sortorder>
+      <display>{{ grade_item.display }}</display>
+      <decimals>$@NULL@$</decimals>
+      <hidden>0</hidden>
+      <locked>0</locked>
+      <locktime>0</locktime>
+      <needsupdate>0</needsupdate>
+      <timecreated>0</timecreated>
+      <timemodified>0</timemodified>
+      <grade_grades>
+      </grade_grades>
+    </grade_item>
+{%- endif %}
+  </grade_items>
+  <grade_letters>
+  </grade_letters>
+</activity_gradebook>

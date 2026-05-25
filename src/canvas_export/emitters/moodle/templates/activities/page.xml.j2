@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<activity id="{{ act.instanceid }}" moduleid="{{ act.cmid }}" modulename="page" contextid="{{ act.contextid }}">
+  <page id="{{ act.instanceid }}">
+    <name>{{ act.title | max_chars(255) }}</name>
+    <intro></intro>
+    <introformat>1</introformat>
+    <content>{{ content }}</content>
+    <contentformat>1</contentformat>
+    <legacyfiles>0</legacyfiles>
+    <legacyfileslast>$@NULL@$</legacyfileslast>
+    <display>5</display>
+    <displayoptions>{{ {"printheading": "1", "printintro": "0", "printlastmodified": "1"} | phpser }}</displayoptions>
+    <revision>1</revision>
+    <timemodified>{{ timemodified | unixts }}</timemodified>
+  </page>
+</activity>

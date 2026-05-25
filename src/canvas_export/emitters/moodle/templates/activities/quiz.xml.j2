@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<activity id="{{ act.instanceid }}" moduleid="{{ act.cmid }}" modulename="quiz" contextid="{{ act.contextid }}">
+  <quiz id="{{ act.instanceid }}">
+    <name>{{ act.title | max_chars(255) }}</name>
+    <intro>{{ description }}</intro>
+    <introformat>1</introformat>
+    <timeopen>{{ unlock_at | unixts }}</timeopen>
+    <timeclose>{{ lock_at | unixts }}</timeclose>
+    <timelimit>{{ time_limit_seconds }}</timelimit>
+    <overduehandling>autosubmit</overduehandling>
+    <graceperiod>0</graceperiod>
+    <preferredbehaviour>deferredfeedback</preferredbehaviour>
+    <canredoquestions>0</canredoquestions>
+    <attempts_number>{{ allowed_attempts }}</attempts_number>
+    <attemptonlast>0</attemptonlast>
+    <grademethod>{{ grade_method }}</grademethod>
+    <decimalpoints>2</decimalpoints>
+    <questiondecimalpoints>-1</questiondecimalpoints>
+    <reviewattempt>{{ review.attempt }}</reviewattempt>
+    <reviewcorrectness>{{ review.correctness }}</reviewcorrectness>
+    <reviewmaxmarks>{{ review.marks }}</reviewmaxmarks>
+    <reviewmarks>{{ review.marks }}</reviewmarks>
+    <reviewspecificfeedback>{{ review.specific_feedback }}</reviewspecificfeedback>
+    <reviewgeneralfeedback>{{ review.general_feedback }}</reviewgeneralfeedback>
+    <reviewrightanswer>{{ review.right_answer }}</reviewrightanswer>
+    <reviewoverallfeedback>{{ review.overall_feedback }}</reviewoverallfeedback>
+    <questionsperpage>{{ 1 if one_question_at_a_time else 0 }}</questionsperpage>
+    <navmethod>{% if cant_go_back %}sequential{% else %}free{% endif %}</navmethod>
+    <shuffleanswers>{{ 1 if shuffle_answers else 0 }}</shuffleanswers>
+    <sumgrades>{{ sum_grades | max_number(10, 5) }}</sumgrades>
+    <grade>{{ points_possible | max_number(10, 5) }}</grade>
+    <timecreated>0</timecreated>
+    <timemodified>{{ timemodified | unixts }}</timemodified>
+    <password>{{ password | max_chars(255) }}</password>
+    <subnet>{{ subnet | max_chars(255) }}</subnet>
+    <browsersecurity>-</browsersecurity>
+    <delay1>0</delay1>
+    <delay2>0</delay2>
+    <showuserpicture>0</showuserpicture>
+    <showblocks>0</showblocks>
+    <completionattemptsexhausted>0</completionattemptsexhausted>
+    <completionminattempts>0</completionminattempts>
+    <allowofflineattempts>0</allowofflineattempts>
+    <plugin_quizaccess_delaybetweenattempts_quiz></plugin_quizaccess_delaybetweenattempts_quiz>
+    <plugin_quizaccess_ipaddress_quiz></plugin_quizaccess_ipaddress_quiz>
+    <plugin_quizaccess_numattempts_quiz></plugin_quizaccess_numattempts_quiz>
+    <plugin_quizaccess_offlineattempts_quiz></plugin_quizaccess_offlineattempts_quiz>
+    <plugin_quizaccess_openclosedate_quiz></plugin_quizaccess_openclosedate_quiz>
+    <plugin_quizaccess_password_quiz></plugin_quizaccess_password_quiz>
+    <plugin_quizaccess_securewindow_quiz></plugin_quizaccess_securewindow_quiz>
+    <plugin_quizaccess_seb_quiz></plugin_quizaccess_seb_quiz>
+    <plugin_quizaccess_timelimit_quiz></plugin_quizaccess_timelimit_quiz>
+    <quiz_grade_items>
+    </quiz_grade_items>
+    <question_instances>
+{%- for inst in question_instances %}
+      <question_instance id="{{ inst.id }}">
+        <quizid>{{ act.instanceid }}</quizid>
+        <slot>{{ loop.index }}</slot>
+        <page>{{ inst.page }}</page>
+        <requireprevious>0</requireprevious>
+        <maxmark>{{ inst.max_mark | max_number(12, 7) }}</maxmark>
+        <quizgradeitemid>$@NULL@$</quizgradeitemid>
+        <displaynumber>$@NULL@$</displaynumber>
+{%- if inst.is_random %}
+        <question_set_reference id="{{ inst.id }}">
+          <usingcontextid>{{ act.contextid }}</usingcontextid>
+          <component>mod_quiz</component>
+          <questionarea>slot</questionarea>
+          <questionscontextid>{{ inst.random_questions_contextid }}</questionscontextid>
+          <filtercondition>{{ inst.random_filtercondition }}</filtercondition>
+        </question_set_reference>
+{%- else %}
+        <question_reference id="{{ inst.id }}">
+          <usingcontextid>{{ act.contextid }}</usingcontextid>
+          <component>mod_quiz</component>
+          <questionarea>slot</questionarea>
+          <questionbankentryid>{{ inst.qbe_id }}</questionbankentryid>
+          <version>$@NULL@$</version>
+        </question_reference>
+{%- endif %}
+      </question_instance>
+{%- endfor %}
+    </question_instances>
+    <sections>
+      <section id="{{ quiz_section_id }}">
+        <firstslot>1</firstslot>
+        <heading></heading>
+        <shufflequestions>0</shufflequestions>
+      </section>
+    </sections>
+    <feedbacks>
+{%- for fb in feedbacks %}
+      <feedback id="{{ fb.id }}">
+        <feedbacktext>{{ fb.feedbacktext }}</feedbacktext>
+        <feedbacktextformat>{{ fb.feedbacktextformat }}</feedbacktextformat>
+        <mingrade>{{ fb.mingrade | max_number(10, 5) }}</mingrade>
+        <maxgrade>{{ fb.maxgrade | max_number(10, 5) }}</maxgrade>
+      </feedback>
+{%- endfor %}
+    </feedbacks>
+    <overrides>
+    </overrides>
+    <grades>
+    </grades>
+    <attempts>
+    </attempts>
+  </quiz>
+</activity>

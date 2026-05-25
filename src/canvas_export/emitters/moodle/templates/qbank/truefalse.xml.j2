@@ -1,0 +1,23 @@
+<plugin_qtype_truefalse_question>
+  <answers>
+    <answer id="{{ true_answer.id }}">
+      <answertext>True</answertext>
+      <answerformat>0</answerformat>
+      <fraction>{{ true_answer.fraction | max_number(12, 7) }}</fraction>
+      <feedback>{{ true_answer.feedback }}</feedback>
+      <feedbackformat>1</feedbackformat>
+    </answer>
+    <answer id="{{ false_answer.id }}">
+      <answertext>False</answertext>
+      <answerformat>0</answerformat>
+      <fraction>{{ false_answer.fraction | max_number(12, 7) }}</fraction>
+      <feedback>{{ false_answer.feedback }}</feedback>
+      <feedbackformat>1</feedbackformat>
+    </answer>
+  </answers>
+  <truefalse id="{{ instance_id }}">
+    <trueanswer>{{ true_answer.id }}</trueanswer>
+    <falseanswer>{{ false_answer.id }}</falseanswer>
+    <showstandardinstruction>0</showstandardinstruction>
+  </truefalse>
+</plugin_qtype_truefalse_question>

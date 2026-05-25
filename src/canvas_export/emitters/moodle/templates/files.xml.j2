@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<files>
+{%- for f in file_refs | sort(attribute="file_id") %}
+  <file id="{{ f.file_id }}">
+    <contenthash>{{ f.contenthash }}</contenthash>
+    <contextid>{{ f.contextid }}</contextid>
+    <component>{{ f.component }}</component>
+    <filearea>{{ f.filearea }}</filearea>
+    <itemid>{{ f.itemid }}</itemid>
+    <filepath>{{ f.filepath }}</filepath>
+    <filename>{{ f.filename }}</filename>
+    <userid>$@NULL@$</userid>
+    <filesize>{{ f.filesize }}</filesize>
+    <mimetype>{{ f.mimetype }}</mimetype>
+    <status>0</status>
+    <timecreated>{{ f.timecreated | unixts }}</timecreated>
+    <timemodified>{{ f.timemodified | unixts }}</timemodified>
+    <source>{{ f.filename }}</source>
+    <author>$@NULL@$</author>
+    <license>allrightsreserved</license>
+    <sortorder>0</sortorder>
+    <repositorytype>$@NULL@$</repositorytype>
+    <repositoryid>$@NULL@$</repositoryid>
+    <reference>$@NULL@$</reference>
+  </file>
+{%- endfor %}
+</files>

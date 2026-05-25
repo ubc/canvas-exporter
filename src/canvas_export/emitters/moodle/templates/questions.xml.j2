@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<question_categories>
+{%- for cat in categories %}
+  <question_category id="{{ cat.id }}">
+    <name>{{ cat.name | max_chars(255) }}</name>
+    <contextid>{{ cat.contextid }}</contextid>
+    <contextlevel>{{ cat.contextlevel }}</contextlevel>
+    <contextinstanceid>{{ cat.contextinstanceid }}</contextinstanceid>
+    <info>{{ cat.info }}</info>
+    <infoformat>0</infoformat>
+    <stamp>canvas-export+{{ cat.id }}</stamp>
+    <parent>{{ cat.parent }}</parent>
+    <sortorder>999</sortorder>
+    <idnumber>$@NULL@$</idnumber>
+    <question_bank_entries>
+{%- for q in cat.questions %}
+      <question_bank_entry id="{{ q.qbe_id }}">
+        <questioncategoryid>{{ cat.id }}</questioncategoryid>
+        <idnumber>$@NULL@$</idnumber>
+        <ownerid>$@NULL@$</ownerid>
+        <question_version>
+          <question_versions id="{{ q.version_id }}">
+            <version>1</version>
+            <status>ready</status>
+            <questions>
+              <question id="{{ q.qid }}">
+                <parent>{{ q.parent }}</parent>
+                <name>{{ q.name | max_chars(255) }}</name>
+                <questiontext>{{ q.questiontext }}</questiontext>
+                <questiontextformat>1</questiontextformat>
+                <generalfeedback></generalfeedback>
+                <generalfeedbackformat>1</generalfeedbackformat>
+                <defaultmark>{{ q.default_mark | max_number(12, 7) }}</defaultmark>
+                <penalty>0.3333333</penalty>
+                <qtype>{{ q.qtype }}</qtype>
+                <length>1</length>
+                <stamp>canvas-export+{{ q.qid }}</stamp>
+                <timecreated>0</timecreated>
+                <timemodified>0</timemodified>
+                <createdby>$@NULL@$</createdby>
+                <modifiedby>$@NULL@$</modifiedby>
+                {{ q.plugin_xml | safe }}
+                <question_hints>
+                </question_hints>
+                <tags>
+                </tags>
+              </question>
+            </questions>
+          </question_versions>
+        </question_version>
+      </question_bank_entry>
+{%- endfor %}
+    </question_bank_entries>
+  </question_category>
+{%- endfor %}
+</question_categories>

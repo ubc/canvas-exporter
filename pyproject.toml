@@ -1,0 +1,125 @@
+[project]
+name = "canvas-export"
+version = "0.1.0"
+description = "Export Canvas Data 2 courses into IMS Common Cartridge, Moodle MBZ, HTML, and WordPress WXR packages."
+readme = "README.md"
+requires-python = ">=3.14"
+license = { text = "MIT" }
+authors = [
+  { name = "LTIC" },
+]
+dependencies = [
+  "psycopg[binary,pool]>=3.1",
+  "boto3>=1.34",
+  "python-dotenv>=1.0",
+  "jinja2>=3.1",
+  "lxml>=5.2",
+  "isal>=1.8",
+  "click>=8.1",
+  "python-slugify>=8.0",
+  "rich>=13.7",
+  "canvasapi>=3.2",
+  "requests>=2.31",
+  "pyjwt>=2.8",
+]
+
+[project.urls]
+Repository = "https://github.com/ubc/canvas-exporter"
+Issues = "https://github.com/ubc/canvas-exporter/issues"
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8",
+  "pytest-cov>=5",
+  "ruff>=0.5",
+  "ty>=0.0.1a1",
+  "lxml-stubs>=0.5.1",
+]
+
+[project.scripts]
+canvas-export = "canvas_export.cli:_entry"
+
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/canvas_export"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/canvas_export", "README.md", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+addopts = "-ra -q"
+testpaths = ["tests"]
+markers = [
+  "xsd: validates output against IMS CC 1.3 XSDs (skipped if XSDs not vendored)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.ty.environment]
+python-version = "3.14"
+
+[tool.ty.src]
+include = ["src", "tests", "scripts"]
+
+# Tests parse XML with lxml chains like `el.find(...).findtext(...)`; each
+# step returns `_Element | None`, so ty flags every chain. The tests already
+# fail loudly when structure is missing (assertion-style), so we relax the
+# relevant rules in tests/ rather than peppering every assertion with a
+# narrowing helper.
+#
+# `invalid-key` / `invalid-assignment` are also relaxed because the bundle-IO
+# tests intentionally inject odd keys (e.g. "json_blob", "fetched_at", "bad")
+# and odd value types (Decimal in numeric fields) to exercise the encoder —
+# they aren't trying to model real Canvas rows.
+[[tool.ty.overrides]]
+include = ["tests/**"]
+
+[tool.ty.overrides.rules]
+unresolved-attribute = "ignore"
+unsupported-operator = "ignore"
+invalid-argument-type = "ignore"
+invalid-key = "ignore"
+invalid-assignment = "ignore"
+
+# `scripts/` holds standalone utilities that intentionally synthesise
+# minimal CourseBundle/CanvasRow dicts (the IMSCC smoke tester), or read
+# untyped CSV/JSON from disk. The TypedDict schemas in `model.rows`
+# describe real CD2 rows — scripts that build mock rows fail those checks.
+# Same as the tests/ exception, we relax row-shape rules here.
+[[tool.ty.overrides]]
+include = ["scripts/**"]
+
+[tool.ty.overrides.rules]
+unresolved-attribute = "ignore"
+invalid-argument-type = "ignore"
+invalid-key = "ignore"
+invalid-assignment = "ignore"
+
+# `submissions/` + the hand-rolled REST client are ported verbatim from the
+# canvas-assignment-submission-download project; they consume untyped Canvas
+# REST JSON via dict.get() chains that hand `Optional[str]` to functions
+# wanting `str`. The behaviour is correct (callers handle missing fields) but
+# strict checks would require dozens of redundant `assert x is not None`
+# narrowings. Match the relaxation used for the existing untyped-JSON
+# surfaces (tests, scripts).
+[[tool.ty.overrides]]
+include = [
+  "src/canvas_export/canvas_api/rest_client.py",
+  "src/canvas_export/submissions/**",
+]
+
+[tool.ty.overrides.rules]
+unresolved-attribute = "ignore"
+invalid-argument-type = "ignore"
+invalid-key = "ignore"
+invalid-assignment = "ignore"
+unsupported-operator = "ignore"

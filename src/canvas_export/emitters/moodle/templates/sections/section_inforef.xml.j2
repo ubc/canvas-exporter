@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<inforef>
+{%- if file_ids %}
+  <fileref>
+{%- for fid in file_ids %}
+    <file>
+      <id>{{ fid }}</id>
+    </file>
+{%- endfor %}
+  </fileref>
+{%- endif %}
+</inforef>

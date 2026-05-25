@@ -1,0 +1,16 @@
+<plugin_qtype_shortanswer_question>
+  <answers>
+{%- for ans in answers %}
+    <answer id="{{ ans.id }}">
+      <answertext>{{ ans.text }}</answertext>
+      <answerformat>0</answerformat>
+      <fraction>{{ ans.fraction | max_number(12, 7) }}</fraction>
+      <feedback>{{ ans.feedback }}</feedback>
+      <feedbackformat>1</feedbackformat>
+    </answer>
+{%- endfor %}
+  </answers>
+  <shortanswer id="{{ instance_id }}">
+    <usecase>0</usecase>
+  </shortanswer>
+</plugin_qtype_shortanswer_question>
