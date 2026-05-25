@@ -1,20 +1,39 @@
 # canvas-exporter
 
-Export Canvas courses, two complementary ways:
+`canvas-exporter` takes Canvas courses and writes them out as portable,
+**offline files you keep yourself** — for long-term archival, migration to
+another platform, or keeping a readable copy when Canvas is not accessible.
+It reads from Canvas's APIs and a Canvas Data 2 Postgres replica; it **never
+writes anything back to Canvas**.
 
-- **`canvas-exporter pipeline`** — build offline course backups
-  (`.mbz` / static HTML / WordPress WXR / files-only zip) from the
-  Canvas Content Exports API + a Canvas Data 2 Postgres replica. No
-  student data. See below.
-- **`canvas-exporter submissions`** — pull student-side data (grades,
-  comments, rubric scores, submissions, attachments, classic-quiz
-  responses, discussions, peer reviews, group membership) as
-  per-course CSVs + binary attachments via the Canvas REST API. No
-  Postgres needed. See the [Submissions](#submissions-canvas-exporter-submissions)
-  section near the end.
+It has two subcommands.
 
-The two subcommands have separate flag surfaces and write different
-output layouts; they intentionally do not share an output root.
+**`canvas-exporter pipeline`** exports a course's *content and structure* — no
+student data — into any combination of these formats:
+
+- **Moodle backup (`.mbz`)** — Moodle's own native course-backup format: the
+  same kind of file Moodle produces from *Backup course* and accepts in
+  *Restore course* (under the hood, a gzipped tar of Moodle's backup XML).
+  Restoring one rebuilds the course inside Moodle as **real Moodle activities**
+  — pages, assignments, quizzes with a populated question bank, discussions,
+  modules, and rubrics. This is the format to use when **migrating a Canvas
+  course to Moodle**.
+- **Static HTML site (`-html.zip`)** — a self-contained folder of linked HTML
+  pages that opens in any browser, no server needed (e.g. drop it on
+  SharePoint/Teams or use it as a migration staging copy).
+- **WordPress export (`.xml.zip`)** — a WordPress WXR file you import through
+  WordPress's built-in *Tools → Import*.
+- **Files-only zip (`-files.zip`)** — just the course's uploaded
+  files/attachments, with no surrounding content.
+
+**`canvas-exporter submissions`** exports the *student-side* of a course —
+grades, comments, rubric scores, submission files, classic-quiz responses,
+discussions, peer reviews, and group membership — as per-course CSVs + binary
+attachments via the Canvas REST API. No Postgres needed. See the
+[Submissions](#submissions-canvas-exporter-submissions) section near the end.
+
+The two subcommands have separate flag surfaces and write different output
+layouts; they intentionally do not share an output root.
 
 ## Prerequisites
 
@@ -60,19 +79,15 @@ deduped. For a single course, use `--course-id <id>` instead. A minimal file:
 123457
 ```
 
-Output formats (via `--format`, repeatable; defaults to `mbz html wxr fileszip`):
+Select output formats with `--format` (repeatable; defaults to
+`mbz html wxr fileszip`). Each format and how to import it:
 
-- **Moodle native backup** (`.mbz`) — gzipped-tar Moodle 4.5 course backup importable
-  via Moodle's `Site administration → Courses → Restore course` (native rubric
-  grading, news-forum announcements, Moodle 4.x question bank). Use `--format mbz`.
-- **Static HTML site** (`-html.zip`) — a navigable folder of HTML files suitable for
-  uploading to SharePoint/Teams or manual migration to WordPress. Use `--format html`.
-- **WordPress WXR** (`.xml.zip`) — a WordPress eXtended RSS 1.2 file importable via
-  WordPress's built-in importer (`Tools → Import → WordPress`). Shipped zipped
-  because the XML compresses by ~10×. Use `--format wxr`.
-- **Files zip** (`-files.zip`) — packs the matching `.imscc`'s
-  `web_resources/` into a separate zip alongside each course's other
-  artefacts. Use `--format fileszip`.
+| `--format` | File | Import target / use |
+|------------|------|---------------------|
+| `mbz`      | `<cid>.mbz`       | Moodle 4.5 native backup → `Site administration → Courses → Restore course` (native rubric grading, news-forum announcements, Moodle 4.x question bank). |
+| `html`     | `<cid>-html.zip`  | Navigable static HTML site — open locally or host on SharePoint/Teams. |
+| `wxr`      | `<cid>.xml.zip`   | WordPress WXR 1.2 → `Tools → Import → WordPress` (shipped zipped; the XML compresses ~10×). |
+| `fileszip` | `<cid>-files.zip` | The matching `.imscc`'s `web_resources/` repacked as a standalone files archive. |
 
 A separate top-level subcommand, `canvas-exporter submissions`, pulls
 student-side data (submissions, grades, comments, attachments) from
@@ -693,43 +708,6 @@ commit. Tests are not in the hooks — run `uv run pytest` locally or rely on CI
 ```bash
 uvx pre-commit install
 uvx pre-commit run --all-files   # one-off: run against the whole repo
-```
-
-## Setting up Moodle locally
-
-```
-  # 1. Clone moodle-docker
-  git clone https://github.com/moodlehq/moodle-docker.git
-  cd moodle-docker
-
-  # 2. Clone Moodle source (pick the version you want to test)
-  git clone --branch MOODLE_405_STABLE --depth 1 \
-    https://github.com/moodle/moodle.git /tmp/moodle
-
-  # 3. Set required env vars (must be exported before every compose command)
-  export MOODLE_DOCKER_WWWROOT=/tmp/moodle
-  export MOODLE_DOCKER_DB=pgsql
-
-  # 4. Drop the config template into the Moodle source
-  cp config.docker-template.php "$MOODLE_DOCKER_WWWROOT/config.php"
-
-  # 5. Start the stack
-  bin/moodle-docker-compose up -d
-
-  # 6. Wait for DB to be ready
-  bin/moodle-docker-wait-for-db
-
-  # 7. Initialize the Moodle DB (~2 min)
-  bin/moodle-docker-compose exec webserver php admin/cli/install_database.php \
-    --agree-license --fullname=Test --shortname=Test \
-    --adminpass=test123! --adminemail=admin@example.com
-
-  Then open http://localhost:8000 — login admin / test123!.
-
-  Useful follow-ups:
-  - Stop: bin/moodle-docker-compose down
-  - Wipe everything (including DB): bin/moodle-docker-compose down -v
-  - Restart later: re-export the two env vars, then bin/moodle-docker-compose up -d
 ```
 
 ## Submissions (`canvas-exporter submissions`)
