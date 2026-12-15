@@ -119,7 +119,7 @@ def _comment_dedup_key(c: dict) -> tuple:
 
 
 def _version_has_content(version: dict) -> bool:
-    return bool(version.get("attachments")) or bool(version.get("body"))
+    return any(version.get(k) for k in ("attachments", "body", "url", "media_comment"))
 
 
 def _pick_submitter(group_subs: list[dict]) -> dict | None:
@@ -234,6 +234,55 @@ def _attachment_row(course_id: int, assignment: dict, assignment_type: str,
         "is_annotated": "true" if annotated_local_path else "",
         "annotated_local_path": annotated_local_path or "",
     }
+
+
+def _save_link(version: dict, dest_dir: Path, base: str) -> None:
+    """Write the link a student submitted, for a submission that is one."""
+    link = None
+    if version.get("submission_type") == "online_url":
+        link = version.get("url")
+    elif version.get("submission_type") == "basic_lti_launch":
+        # What the student handed in through a tool. `url` is Canvas's way into the tool.
+        link = version.get("external_tool_url") or version.get("url")
+    if link:
+        write_text_atomic(dest_dir / f"{base}_link.txt", f"{link}\n")
+
+
+def _submit_recording(
+    *,
+    version: dict,
+    dest_dir: Path,
+    base: str,
+    manifest_key: str,
+    settings: SubmissionsConfig,
+    downloader: FileDownloader,
+) -> tuple[dict, Path] | None:
+    """Queue the download of a media recording. Returns it in the shape of an attachment,
+    with where it goes, or None when the version has no recording."""
+    media = version.get("media_comment") or {}
+    media_id = media.get("media_id")
+    if not media_id:
+        return None
+    name = safe_name(media.get("display_name") or f"recording_{media_id}", max_len=70)
+    # Canvas converts every recording, audio too, to MP4.
+    if not name.lower().endswith(".mp4"):
+        name += ".mp4"
+    dest = dest_dir / f"{base}_{name}"
+    downloader.submit(DownloadJob(
+        url=media.get("url"), dest=dest,
+        manifest_kind="media", manifest_key=f"{manifest_key}:{media_id}",
+        excluded_ext=settings.excluded_extensions,
+        refuse_html=True,
+    ))
+    return {"id": media_id, "filename": name, "content-type": media.get("content-type")}, dest
+
+
+def _assignment_type(assignment: dict) -> str:
+    if assignment.get("is_quiz_lti_assignment"):
+        return "new_quiz"
+    if "online_quiz" in (assignment.get("submission_types") or []):
+        return "classic_quiz"
+    return "assignment"
 
 
 _PREFETCH_MISS = object()
@@ -399,7 +448,7 @@ def export_course_assignments(
         assignment = bucket["assignment"]
         subs = bucket["subs"]
         is_nq = bool(assignment.get("is_quiz_lti_assignment"))
-        assignment_type = "new_quiz" if is_nq else "assignment"
+        assignment_type = _assignment_type(assignment)
         a_dir = new_quiz_dir(course_root, assignment) if is_nq else assignment_dir(course_root, assignment)
 
         if settings.verbose:
@@ -540,6 +589,20 @@ def _process_individual_subs(
             body = version.get("body")
             if body:
                 write_text_atomic(a_dir / f"{base}_body.html", body)
+            if assignment_type != "new_quiz":
+                _save_link(version, a_dir, base)
+
+            recording = _submit_recording(
+                version=version, dest_dir=a_dir, base=base,
+                manifest_key=f"{course_id}:{a_id}:{user_id}:{idx}",
+                settings=settings, downloader=downloader,
+            )
+            if recording:
+                media, dest = recording
+                csvs.attachment(_attachment_row(course_id, assignment, assignment_type,
+                                                 user_id, user_name_display, None,
+                                                 idx, version, sub, media,
+                                                 str(dest.relative_to(course_root))))
 
             for att in version.get("attachments") or []:
                 fname = att.get("filename") or att.get("display_name") or "unnamed"
@@ -660,6 +723,24 @@ def _process_group_subs(
         body = version.get("body")
         if body:
             write_text_atomic(g_dir / f"{base}_body.html", body)
+        if not is_nq:
+            _save_link(version, g_dir, base)
+
+        recording = _submit_recording(
+            version=version, dest_dir=g_dir, base=base,
+            manifest_key=f"{course_id}:{a_id}:group_{group.get('id')}:{idx}",
+            settings=settings, downloader=downloader,
+        )
+        if recording:
+            media, dest = recording
+            for sub in group_subs:
+                user = sub.get("user") or {}
+                user_id = sub.get("user_id") or user.get("id")
+                csvs.attachment(_attachment_row(course_id, assignment, assignment_type,
+                                                 user_id,
+                                                 user.get("name") or _user_label(user, user_id),
+                                                 group, idx, version, sub, media,
+                                                 str(dest.relative_to(course_root))))
 
         for att in version.get("attachments") or []:
             fname = att.get("filename") or att.get("display_name") or "unnamed"

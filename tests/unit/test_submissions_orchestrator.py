@@ -52,7 +52,7 @@ def patched_exporters():
         side_effect=_record("discussions", 0),
     ), patch(
         "canvas_export.submissions.orchestrator.export_course_classic_quizzes",
-        side_effect=_record("classic_quizzes", (0, 0, 0)),
+        side_effect=_record("classic_quizzes", (0, 0, 0, 0)),
     ), patch(
         "canvas_export.submissions.orchestrator.export_course_new_quizzes",
         side_effect=_record("new_quizzes", (0, "ok", 0)),

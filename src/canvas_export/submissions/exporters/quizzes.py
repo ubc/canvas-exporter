@@ -12,7 +12,7 @@ from canvas_export.canvas_api.rest_client import CanvasClient, CanvasError
 from .._csv_filters import strip_sis_columns
 from ..config import SubmissionsConfig
 from ..csvs import CourseCsvs
-from ..downloader import write_json_atomic
+from ..downloader import FileDownloader, write_json_atomic
 from ..manifest import Manifest
 from ..paths import classic_quiz_dir
 
@@ -97,12 +97,13 @@ def _answer_text(value) -> str | None:
 
 def _fetch_quiz_questions(
     client: CanvasClient, qs_id: int
-) -> list[dict]:
+) -> list[dict] | CanvasError:
+    """The attempt's questions and answers, or why they couldn't be fetched."""
     try:
         return client.list_quiz_submission_questions(qs_id)
     except CanvasError as e:
         log.warning("quiz_submission_questions failed for %s: %s", qs_id, e)
-        return []
+        return e
 
 
 def export_course_classic_quizzes(
@@ -112,12 +113,15 @@ def export_course_classic_quizzes(
     course_root: Path,
     manifest: Manifest,
     csvs: CourseCsvs,
-) -> tuple[int, int, int]:
-    """Returns (n_quizzes, n_attempts, n_reports_written)."""
+    downloader: FileDownloader,
+) -> tuple[int, int, int, int]:
+    """Returns (n_quizzes, n_attempts, n_reports_written, n_failed): the last is how many
+    quizzes' attempts, or attempts' answers, couldn't be fetched."""
     course_id = course["id"]
     n_quiz = 0
     n_att = 0
     n_reports = 0
+    n_failed = 0
     report_tasks: list[tuple[dict, Path]] = []
 
     for quiz in client.list_quizzes(course_id):
@@ -135,6 +139,8 @@ def export_course_classic_quizzes(
             submissions = list(client.list_quiz_submissions(course_id, quiz_id))
         except CanvasError as e:
             log.warning("quiz submissions failed for %s/%s: %s", course_id, quiz_id, e)
+            downloader.record_failure(f"attempts at quiz {quiz_id}", e.status, str(e))
+            n_failed += 1
             continue
 
         needs_questions: list[tuple[dict, str]] = []
@@ -143,24 +149,31 @@ def export_course_classic_quizzes(
             attempt = qs.get("attempt") or 1
             qs_id = qs.get("id")
 
-            csvs.grade({
-                "course_id": course_id,
-                "assignment_id": quiz.get("assignment_id") or quiz_id,
-                "assignment_name": quiz_name,
-                "assignment_type": "classic_quiz",
-                "user_id": user_id,
-                "user_name": (qs.get("user") or {}).get("name"),
-                "score": qs.get("score"),
-                "grade": qs.get("score"),
-                "workflow_state": qs.get("workflow_state"),
-                "late": None,
-                "missing": None,
-                "submitted_at": qs.get("finished_at") or qs.get("submitted_at"),
-                "graded_at": qs.get("end_at"),
-                "grader_id": None,
-                "attempt": attempt,
-                "submission_type": "quiz",
-            })
+            # A graded quiz's grade came with the course's assignments, and is the one
+            # Canvas counts. This is for a quiz that has none there, or a run without them.
+            assignment_id = quiz.get("assignment_id")
+            if not (assignment_id and csvs.has_grade(assignment_id, user_id)):
+                # `score` is the latest attempt's. The kept one goes by the quiz's setting.
+                kept = qs.get("kept_score")
+                score = kept if kept is not None else qs.get("score")
+                csvs.grade({
+                    "course_id": course_id,
+                    "assignment_id": assignment_id or quiz_id,
+                    "assignment_name": quiz_name,
+                    "assignment_type": "classic_quiz",
+                    "user_id": user_id,
+                    "user_name": (qs.get("user") or {}).get("name"),
+                    "score": score,
+                    "grade": score,
+                    "workflow_state": qs.get("workflow_state"),
+                    "late": None,
+                    "missing": None,
+                    "submitted_at": qs.get("finished_at") or qs.get("submitted_at"),
+                    "graded_at": qs.get("end_at"),
+                    "grader_id": None,
+                    "attempt": attempt,
+                    "submission_type": "quiz",
+                })
 
             key = f"{course_id}:{quiz_id}:{qs_id}"
             if manifest.is_done("quiz_attempt", key):
@@ -180,6 +193,14 @@ def export_course_classic_quizzes(
                 for fut in concurrent.futures.as_completed(futs):
                     qs, key = futs[fut]
                     questions = fut.result()
+                    if isinstance(questions, CanvasError):
+                        # Not marked done, so that a later run asks again.
+                        downloader.record_failure(
+                            f"answers for attempt {qs.get('id')} at quiz {quiz_id}",
+                            questions.status, str(questions),
+                        )
+                        n_failed += 1
+                        continue
                     user_id = qs.get("user_id")
                     attempt = qs.get("attempt") or 1
                     for q in questions:
@@ -229,4 +250,4 @@ def export_course_classic_quizzes(
                     log.warning("quiz_report unexpected error %s/%s: %s",
                                 course_id, quiz.get("id"), e)
 
-    return (n_quiz, n_att, n_reports)
+    return (n_quiz, n_att, n_reports, n_failed)

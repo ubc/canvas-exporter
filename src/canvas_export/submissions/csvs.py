@@ -92,6 +92,7 @@ class CourseCsvs:
         self.course_root = course_root
         self.lock = threading.Lock()
         self._headers_written: set[str] = set()
+        self._graded: set[tuple[str, str]] = set()
 
     def _append(self, name: str, header: list[str], row: dict) -> None:
         path = self.course_root / name
@@ -110,6 +111,11 @@ class CourseCsvs:
 
     def grade(self, row: dict) -> None:
         self._append("grades.csv", GRADES_HEADER, row)
+        self._graded.add((str(row.get("assignment_id")), str(row.get("user_id"))))
+
+    def has_grade(self, assignment_id, user_id) -> bool:
+        """Whether this run has written the student's grade for the assignment."""
+        return (str(assignment_id), str(user_id)) in self._graded
 
     def comment(self, row: dict) -> None:
         self._append("comments.csv", COMMENTS_HEADER, row)
