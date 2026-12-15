@@ -11,7 +11,8 @@ Top-level CSVs
 grades.csv
     One row per submission. The `assignment_type` column is one of
     `assignment`, `classic_quiz`, or `new_quiz` — filter on it to separate
-    the three. Columns: course_id, assignment_id, assignment_name,
+    the three. A classic quiz's row has the grade Canvas counts, which
+    isn't always the latest attempt's. Columns: course_id, assignment_id, assignment_name,
     assignment_type, user_id, user_name, group_id, group_name, score,
     grade, workflow_state, late, missing, excused, submitted_at, graded_at,
     grader_id, attempt, submission_type.
@@ -109,6 +110,8 @@ assignments/<name>_<id>/
     rubric.json                       rubric definition (criteria + ratings)
     <student>_..._<file>              student-submitted file
     <student>_..._body.html           text-entry submission body, if any
+    <student>_..._link.txt            website address submitted, if any
+    <student>_..._<recording>.mp4     audio or video recording, if any
     group_<id>_<name>/<file>          shared files for group submissions
 
 classic_quizzes/<name>_<id>/
@@ -144,6 +147,7 @@ Bookkeeping
 _course.json     Canvas course metadata.
 manifest.jsonl   Resume bookkeeping. Records which downloads have completed
                  so a re-run with --resume skips finished files.
-failed.log      Any download failures, one per line, with HTTP status.
+failed.log      Any download failures, and quiz attempts or answers that couldn't be
+                fetched, one per line, with HTTP status.
 README.txt      This file.
 """

@@ -26,6 +26,8 @@ class DownloadJob:
     excluded_ext: set[str]
     headers: dict | None = None
     url_factory: Callable[[], str | None] | None = None
+    # A web page in answer is a sign-in or error page, not the file asked for.
+    refuse_html: bool = False
 
 
 class FileDownloader:
@@ -85,6 +87,8 @@ class FileDownloader:
         tmp = job.dest.with_suffix(job.dest.suffix + ".part")
         try:
             resp = self.client.request("GET", url, stream=True, headers=job.headers)
+            if job.refuse_html and resp.headers.get("Content-Type", "").startswith("text/html"):
+                raise CanvasError(resp.status_code, str(job.url), "got a web page, not a file")
             with tmp.open("wb") as f:
                 for chunk in resp.iter_content(chunk_size=65536):
                     if chunk:
@@ -119,6 +123,17 @@ class FileDownloader:
             with self.failed_log.open("a", encoding="utf-8") as f:
                 ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 f.write(f"[{ts}] {status} {job.dest} {job.url} :: {msg}\n")
+        except OSError:
+            pass
+
+    def record_failure(self, what: str, status: int, msg: str) -> None:
+        """Note in failed.log something that couldn't be fetched and isn't a download."""
+        try:
+            with self._lock:
+                self.failed_log.parent.mkdir(parents=True, exist_ok=True)
+                with self.failed_log.open("a", encoding="utf-8") as f:
+                    ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                    f.write(f"[{ts}] {status} {what} :: {msg}\n")
         except OSError:
             pass
 

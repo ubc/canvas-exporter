@@ -115,7 +115,7 @@ def _course_result_from_stats(stats: dict, started: float) -> CourseResult:
     elapsed = float(stats.get("elapsed_sec") or (time.monotonic() - started))
     status = "SKIP_EXISTS" if stats.get("skipped") else "OK"
     dl = stats.get("downloads") or {}
-    if dl.get("failed"):
+    if dl.get("failed") or stats.get("quiz_fetches_failed"):
         status = "PARTIAL"
     counts = {
         k: v for k, v in {
@@ -130,6 +130,7 @@ def _course_result_from_stats(stats: dict, started: float) -> CourseResult:
             "downloads_downloaded": dl.get("downloaded"),
             "downloads_skipped": dl.get("skipped"),
             "downloads_failed": dl.get("failed"),
+            "quiz_fetches_failed": stats.get("quiz_fetches_failed"),
         }.items() if isinstance(v, int)
     }
     return CourseResult(

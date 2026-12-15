@@ -746,7 +746,7 @@ submissions/
   <course-name>_<id>/
     _course.json
     manifest.jsonl              # resume bookkeeping
-    failed.log                  # one line per download failure
+    failed.log                  # one line per download or quiz-answer failure
     README.txt                  # explains every file/folder here
     grades.csv                  # one row per submission (assignment | classic_quiz | new_quiz)
     gradebook.csv               # wide-format instructor gradebook (one row per student)

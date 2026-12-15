@@ -156,12 +156,13 @@ def export_course_submissions(
                 )
         if settings.do_classic_quizzes:
             with _stage("classic_quizzes"):
-                n_q, n_at, n_qr = export_course_classic_quizzes(
-                    client, settings, course, root, manifest, csvs,
+                n_q, n_at, n_qr, n_qf = export_course_classic_quizzes(
+                    client, settings, course, root, manifest, csvs, downloader,
                 )
                 stats["classic_quizzes"] = n_q
                 stats["quiz_attempts"] = n_at
                 stats["classic_quiz_reports"] = n_qr
+                stats["quiz_fetches_failed"] = n_qf
         if settings.do_new_quizzes:
             with _stage("new_quizzes"):
                 nq_n, nq_status, nq_reports = export_course_new_quizzes(
