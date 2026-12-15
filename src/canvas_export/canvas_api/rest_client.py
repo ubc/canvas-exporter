@@ -278,7 +278,8 @@ class CanvasClient:
                 "submission_history",
                 "group",
             ],
-            "grouped": "false",
+            # Not "grouped": Canvas groups the answer by student whenever it is present,
+            # "false" included, and the records are then nested where nothing reads them.
             "per_page": 100,
         }
         yield from self.get_paginated(
